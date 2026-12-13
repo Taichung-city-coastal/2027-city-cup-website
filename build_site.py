@@ -215,10 +215,10 @@ def home():
     <section class="section container">
       {section_heading("LATEST UPDATES", "大會最新消息", link=("announcements.html", "所有公告"))}
       <div class="home-news-grid">
-        <a class="news-feature" href="announcements.html#notice-regulations">
-          <span class="news-label">OFFICIAL NOTICE / 競賽資訊</span><h3>2027 臺中城市盃<br>競賽規程公布</h3>
-          <p>六大分齡組別、賽制、賽事場地與獎勵方式，詳見大會競賽規程。</p>
-          <span class="news-more">閱讀規程 ↗</span>
+        <a class="news-feature" href="announcements.html#notice-dinner">
+          <span class="news-label">OFFICIAL NOTICE / 晚宴公告</span><h3>⚽ 臺中城市盃晚宴<br>1 月 2 日 · 18:00</h3>
+          <p>每支報名球隊招待 1 桌、12 位免費！超額每位 500 元，請於 12/20（日）前至賽事 LINE 群組記事本登記。</p>
+          <span class="news-more">查看晚宴詳情 ↗</span>
         </a>
         <a class="news-image-card" href="announcements.html#notice-schedule">
           <img src="assets/banner-preview.webp" width="1200" height="514" alt="2027 臺中城市盃 Coming Soon 預告主視覺" loading="lazy">
@@ -238,6 +238,22 @@ def announcements():
     return page_intro("LATEST NEWS / ANNOUNCEMENTS", "大會公告", "掌握城市盃最新消息、賽事進度與注意事項。", "NEWS") + f'''
     <section class="section container">
       <div class="announcement-list">
+        <article class="announcement-card important dinner-notice" id="notice-dinner">
+          <div class="announcement-meta">{badge("晚宴公告", "pill-red")}<span>登記截止：<time datetime="2026-12-20">2026.12.20（日）</time></span></div>
+          <h2>⚽ 臺中城市盃晚宴 ⚽</h2>
+          <p class="dinner-intro">歡迎參賽球隊一同參與城市盃晚宴！</p>
+          <div class="dinner-benefits">
+            <div class="dinner-benefit"><span>報名球隊免費招待</span><strong>1 桌 · 12 位</strong><small>每支報名球隊</small></div>
+            <div class="dinner-benefit"><span>超過 12 位</span><strong>每位 500 元</strong><small>後續增加人數之費用</small></div>
+          </div>
+          <div class="dinner-details">
+            <div><span>晚宴時間</span><strong><time datetime="2027-01-02T18:00:00+08:00">2027 年 1 月 2 日（六）18:00</time></strong></div>
+            <div><span>晚宴地點</span><strong>竹林土雞城海鮮餐廳／竹林婚宴會館</strong><address>433 臺中市沙鹿區竹林里中山路 32-8 號</address></div>
+            <div><span>登記方式</span><strong>請至本賽事 LINE 群組記事本登記</strong><p>登記範例：海線足球協會/U6,U8-共計24位</p></div>
+            <div><span>登記期限</span><strong><time datetime="2026-12-20">2026 年 12 月 20 日（日）</time>截止</strong><p>因餐廳需安排席位，僅統計至此日期，請欲參加球隊儘早登記。</p></div>
+          </div>
+          <p class="dinner-reminder">⚠️ 超過每隊免費招待的 12 位人數，每增加 1 位須支付 500 元；請於期限前至賽事 LINE 群組記事本完成登記。</p>
+        </article>
         <article class="announcement-card important" id="notice-regulations">
           <div class="announcement-meta">{badge("競賽規程", "pill-red")}<span>2027 CITY CUP</span></div>
           <h2>2027 臺中城市盃競賽規程</h2>
@@ -264,7 +280,7 @@ def announcements():
           <a class="text-link" href="venue-map.html">查看場地資訊 ↗</a>
         </article>
       </div>
-      <p class="source-note">本頁依大會提供之 2027 城市盃競賽規程整理；如規程或大會公告更新，以最新版本為準。</p>
+      <p class="source-note">晚宴資訊依大會提供之通知刊登；其他賽事資訊依競賽規程整理。如有異動，以大會最新通知為準。</p>
     </section>'''
 
 

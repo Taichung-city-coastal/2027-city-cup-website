@@ -183,6 +183,20 @@ strong,b{font-weight:850}
 .announcement-card h2{font-size:1.43rem;margin:18px 0 10px}
 .announcement-card p{max-width:780px;color:#6e6873;margin-bottom:22px}
 .announcement-card>.text-link{margin-top:4px}
+.dinner-notice h2{font-size:1.8rem}
+.dinner-intro{font-weight:750}
+.dinner-benefits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:22px 0}
+.dinner-benefit{display:flex;flex-direction:column;gap:2px;padding:19px 22px;border:1px solid #ecd4cb;border-radius:16px;background:#fffefa}
+.dinner-benefit:nth-child(2){background:#f8eff1}
+.dinner-benefit>span{color:#8d5360;font-size:.8rem;font-weight:850}
+.dinner-benefit strong{font-size:1.45rem;color:#993f50}
+.dinner-benefit small{color:#746970;font-size:.75rem}
+.dinner-details{display:grid;gap:0;margin-top:16px}
+.dinner-details>div{display:grid;grid-template-columns:102px 1fr;gap:8px 19px;padding:15px 3px;border-bottom:1px solid #ecdedb}
+.dinner-details>div>span{color:#a24756;font-size:.86rem;font-weight:850}
+.dinner-details strong{font-size:.97rem}
+.dinner-details address,.dinner-details p{grid-column:2;margin:0;color:#706770;font-style:normal;font-size:.87rem}
+.dinner-reminder{margin:20px 0 0!important;padding:14px 17px;border-radius:13px;background:#fff0e1;color:#874451!important;font-size:.86rem;font-weight:750}
 .announcement-actions{display:flex;align-items:center;flex-wrap:wrap;gap:17px}
 .source-note{color:#817882;font-size:.78rem;margin:22px 0 0}
 .summary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
@@ -438,6 +452,11 @@ strong,b{font-weight:850}
   .page-intro h1{font-size:2.4rem}
   .announcement-card{padding:24px}
   .announcement-meta{align-items:flex-start;flex-direction:column;gap:5px}
+  .dinner-notice h2{font-size:1.48rem}
+  .dinner-benefits{grid-template-columns:1fr;gap:9px}
+  .dinner-benefit{padding:16px 18px}
+  .dinner-details>div{grid-template-columns:1fr;gap:4px}
+  .dinner-details address,.dinner-details p{grid-column:1}
   .summary-card{padding:23px}
   .group-info-grid{gap:9px}
   .group-info-card{min-height:142px;padding:17px}

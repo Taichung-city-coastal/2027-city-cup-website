@@ -7,7 +7,7 @@
 | 頁面 | 功能 |
 | --- | --- |
 | index.html | 主視覺、簡潔開賽倒數、快捷導覽、三日流程、消息（不再顯示 EVENT DAYS / AGE DIVISIONS / VENUES 資訊卡） |
-| announcements.html | 官方公告、報名提醒、賽程進度 |
+| announcements.html | 官方公告、城市盃晚宴（2027/1/2 18:00）、12/20 LINE 記事本登記提醒、賽程進度 |
 | event-info.html | 日期、分齡資格、活動流程、賽制、報名聯絡 |
 | schedule.html | 分齡切換、日期篩選、對戰、分組積分與階梯圖入口 |
 | goal-leaderboard.html | 分齡射手榜入口 |

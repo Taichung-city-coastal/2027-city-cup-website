@@ -104,6 +104,7 @@ try {
         if (hero !== 1810) throw Error("Main artwork did not load");
         const removedFacts = await evaluate("(() => ({tiles:document.querySelectorAll('.home-facts,.fact').length,labels:[...document.querySelectorAll('.fact')].map(x=>x.textContent),countdown:!!document.querySelector('[data-countdown]')}))()");
         if (removedFacts.tiles || !removedFacts.countdown) throw Error("Homepage summary tile removal failed: "+JSON.stringify(removedFacts));
+        if (!await evaluate('document.querySelector(\'a[href="announcements.html#notice-dinner"]\') !== null')) throw Error("Homepage dinner announcement link missing");
         await screenshot("home-390.png");
       }
       if (width === 1440 && name === "index") {
@@ -137,6 +138,14 @@ try {
         }
         if (await evaluate("document.querySelectorAll('.partner-card').length") !== 6) throw Error("Missing organizers");
         await screenshot("partners-390.png");
+      }
+      if (width === 390 && name === "announcements") {
+        const dinner = await evaluate("(() => {const a=document.getElementById('notice-dinner');return {first:!!a&&a===document.querySelector('.announcement-list .announcement-card'),text:a?.innerText||'',times:[...(a?.querySelectorAll('time')||[])].map(t=>t.dateTime)}})()");
+        const required = ["臺中城市盃晚宴","12 位","500 元","竹林土雞城海鮮餐廳","竹林婚宴會館","中山路 32-8 號","LINE 群組記事本","海線足球協會/U6,U8-共計24位"];
+        if (!dinner.first || !required.every(term => dinner.text.includes(term)) || !dinner.times.includes("2027-01-02T18:00:00+08:00") || !dinner.times.includes("2026-12-20")) {
+          throw Error("Dinner announcement incomplete: "+JSON.stringify(dinner));
+        }
+        await screenshot("announcements-390.png");
       }
     }
     console.log("PASS " + width + "px: all nine pages, new main-site link, no horizontal overflow");
