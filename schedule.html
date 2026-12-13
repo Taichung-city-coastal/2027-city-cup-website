@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#8d3544">
+  <meta name="description" content="2027 臺中城市盃全國足球邀請賽，2027 年 1 月 1 日至 3 日舉行。查詢大會公告、比賽組別、賽程、競賽規程及場地資訊。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="賽程查詢｜2027 臺中城市盃全國足球邀請賽">
+  <meta property="og:description" content="1 月 1 日至 3 日｜臺中城市盃｜一起踢出城市的精彩。">
+  <meta property="og:image" content="主視覺.jpg">
+  <title>賽程查詢｜2027 臺中城市盃全國足球邀請賽</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/site.css">
+  <script src="js/fixtures.js" defer></script>
+  <script src="js/site.js" defer></script>
+</head>
+<body data-page="schedule">
+  <a href="#main" class="skip-link">跳至主要內容</a>
+  <div class="top-strip"><div class="container top-strip-inner">
+    <span>TAICHUNG CITY CUP <b>2027</b></span>
+    <span>2027.01.01 — 01.03 <span class="top-strip-star">✦</span> 臺中 · 臺灣</span>
+  </div></div>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand" aria-label="2027 臺中城市盃首頁">
+        <span class="brand-emblem"><span>20</span><span>27</span></span>
+        <span class="brand-copy"><strong>臺中城市盃</strong><small>TAICHUNG CITY CUP · 2027</small></span>
+      </a>
+      <div class="header-actions">
+        <a class="header-date" href="event-info.html"><span class="date-dot"></span> 01.01 — 01.03</a>
+        <button class="menu-toggle" type="button" aria-label="開啟導覽選單" aria-controls="site-navigation" aria-expanded="false"><span></span><span></span><span></span></button>
+      </div>
+    </div>
+    <nav class="site-navigation" id="site-navigation" aria-label="主要導覽">
+      <div class="container nav-links"><a href="index.html">首頁</a><a href="announcements.html">大會公告</a><a href="event-info.html">賽事資訊</a><a href="schedule.html" aria-current=page>賽程查詢</a><a href="teams.html">參賽球隊</a><a href="goal-leaderboard.html">射手榜</a><a href="regulations.html">競賽規程</a><a href="venue-map.html">比賽場地</a><a href="partners.html">相關單位</a><a href="about.html">關於大會</a></div>
+    </nav>
+  </header>
+  <main id="main">
+    <section class="page-intro">
+      <div class="container page-intro-inner">
+        <div><p class="eyebrow">MATCH CENTER / FIXTURES</p><h1>賽程查詢</h1><p class="page-lead">選擇歲組查看賽事安排；正式對戰、比分及積分將隨大會公告更新。</p></div>
+        <span class="page-intro-mark" aria-hidden="true">MATCH</span>
+      </div>
+    </section>
+    <section class="section container">
+      <div class="schedule-shell">
+        <div class="schedule-controls">
+          <div><p class="control-label">選擇分齡組別</p><div class="age-picker" role="group" aria-label="選擇比賽組別"><button class="age-chip is-active" type="button" data-age="u6" aria-pressed="true">U6</button><button class="age-chip" type="button" data-age="u8" aria-pressed="false">U8</button><button class="age-chip" type="button" data-age="u10" aria-pressed="false">U10</button><button class="age-chip" type="button" data-age="u11" aria-pressed="false">U11</button><button class="age-chip" type="button" data-age="u12" aria-pressed="false">U12</button><button class="age-chip" type="button" data-age="u15" aria-pressed="false">U15</button></div></div>
+          <div><p class="control-label">選擇比賽日期</p><div class="day-picker"><button type="button" class="day-filter is-active" data-day="all" aria-pressed="true">全部日期</button><button type="button" class="day-filter" data-day="2027-01-01" aria-pressed="false">1/1 預賽</button><button type="button" class="day-filter" data-day="2027-01-02" aria-pressed="false">1/2 淘汰</button><button type="button" class="day-filter" data-day="2027-01-03" aria-pressed="false">1/3 決賽</button></div></div>
+        </div>
+        <div class="schedule-head"><div><span class="eyebrow">MATCH CENTER</span><h2><span data-active-group>U6</span> 賽事資訊</h2><p class="schedule-venue">比賽場地：<strong data-group-venue>西屯8人制</strong></p></div><span class="pill pill-red">正式賽程待公告</span></div>
+        <div class="schedule-tabs" role="tablist" aria-label="賽事資料分類"><button type="button" class="schedule-tab is-active" data-tab="matches" aria-selected="true" role="tab" aria-controls="tab-panel-matches" id="tab-matches">比賽賽程</button><button type="button" class="schedule-tab" data-tab="groups" aria-selected="false" role="tab" aria-controls="tab-panel-groups" id="tab-groups">小組圖與積分</button><button type="button" class="schedule-tab" data-tab="bracket" aria-selected="false" role="tab" aria-controls="tab-panel-bracket" id="tab-bracket">對戰階梯圖</button></div>
+        <section id="tab-panel-matches" class="schedule-tab-panel" role="tabpanel" aria-labelledby="tab-matches">
+          <div data-fixture-list></div>
+          <div class="empty-state" data-fixtures-empty>
+            <span class="empty-symbol">⚽</span><p class="eyebrow">MATCHES COMING SOON</p><h3>正式對戰表尚未公布</h3>
+            <p>目前可先查閱三日賽事流程。正式場次、時間、球隊名稱與比分將在大會發布後呈現。</p>
+            <a class="button button-outline" href="event-info.html#program">查看活動流程 ↗</a>
+          </div>
+        </section>
+        <section id="tab-panel-groups" class="schedule-tab-panel" role="tabpanel" aria-labelledby="tab-groups" hidden>
+          <div class="empty-state"><span class="empty-symbol">◎</span><p class="eyebrow">GROUP STANDINGS</p><h3><span data-selected-age>U6</span> 小組積分待公布</h3>
+            <p>待正式分組名單與比賽成績公布後，將顯示各組對戰圖與積分表。</p></div>
+        </section>
+        <section id="tab-panel-bracket" class="schedule-tab-panel" role="tabpanel" aria-labelledby="tab-bracket" hidden>
+          <div class="empty-state"><span class="empty-symbol">⌁</span><p class="eyebrow">KNOCKOUT BRACKET</p><h3><span data-selected-age>U6</span> 對戰階梯圖待公布</h3>
+            <p>淘汰賽籤位與晉級路徑，將依大會正式對戰表建立。</p></div>
+        </section>
+      </div>
+      <p class="source-note">規程列明 1/1 預賽、1/2 淘汰賽、1/3 決賽。頁面沒有沿用前一屆賽程或比分，亦不預測未公布的對戰結果。</p>
+    </section></main>
+  <footer class="site-footer">
+    <div class="container footer-top">
+      <div class="footer-brand">
+        <span class="footer-year">2027 <span>✦</span></span>
+        <strong>臺中城市盃<br>全國足球邀請賽</strong>
+        <p>讓熱愛足球的孩子，在城市的球場上發光。</p>
+      </div>
+      <div class="footer-nav"><h2>賽事導覽</h2>
+        <a href="announcements.html">最新公告</a><a href="event-info.html">賽事資訊</a>
+        <a href="schedule.html">賽程查詢</a><a href="teams.html">參賽球隊</a>
+        <a href="regulations.html">競賽規程</a><a href="venue-map.html">比賽場地</a>
+      </div>
+      <div class="footer-contact"><h2>大會聯絡</h2>
+        <p>主辦｜臺中市海線足球協會<br>　　　 臺中市山海屯運動協會</p>
+        <a href="https://www.ctfatw.com/" target="_blank" rel="noopener noreferrer">臺中市海線足球協會官網 ↗</a>
+        <a href="tel:0963176897">江冠廷總幹事 · 0963-176897</a>
+      </div>
+    </div>
+    <div class="container footer-bottom"><span>© 2027 TAICHUNG CITY CUP</span><span>詳細資訊及異動請以大會最新公告與正式競賽規程為準。</span></div>
+  </footer>
+</body>
+</html>

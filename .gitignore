@@ -1,0 +1,15 @@
+# Generated distribution archive (the repository contains its source files)
+2027-city-cup-website.zip
+
+# Local QA images and browser profiles
+.qa/*.png
+.chrome-qa-profile/
+.edge-qa-profile/
+
+# Build and editor caches
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
