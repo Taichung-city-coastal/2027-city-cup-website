@@ -19,7 +19,7 @@ const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 const pending = new Map();
 let socket;
 let seq = 0;
-const names = ["index", "announcements", "event-info", "schedule", "teams",
+const names = ["index", "announcements", "event-info", "schedule",
   "goal-leaderboard", "regulations", "venue-map", "partners", "about"];
 
 try {
@@ -73,6 +73,7 @@ try {
   await call("Runtime.enable");
 
   // Check that locally referenced files exist, including href fragments.
+  if (fs.existsSync(path.join(root, "teams.html"))) throw Error("Removed teams page still exists");
   for (const name of names) {
     const html = fs.readFileSync(path.join(root, name + ".html"), "utf8");
     for (const match of html.matchAll(/\b(?:href|src)="([^"]+)"/g)) {
@@ -84,6 +85,7 @@ try {
     if (html.includes("sealine-website.cloudfunctions.net/public115")) {
       throw Error("Accidental 115 season dependency: " + name);
     }
+    if (html.includes('href="teams.html"')) throw Error("Removed teams link still exists in "+name);
   }
 
   for (const width of [1440, 390, 320]) {
@@ -92,9 +94,9 @@ try {
     });
     for (const name of names) {
       await navigate(name);
-      const result = await evaluate("(() => ({width:innerWidth, scroll:document.documentElement.scrollWidth, body:document.body.scrollWidth, h1:document.querySelector('h1')?.textContent, nav:document.querySelectorAll('nav .nav-links a').length, css:!!document.styleSheets.length}))()");
+      const result = await evaluate("(() => ({width:innerWidth, scroll:document.documentElement.scrollWidth, body:document.body.scrollWidth, h1:document.querySelector('h1')?.textContent, nav:document.querySelectorAll('nav .nav-links a').length, mainLink:document.querySelector('nav .nav-links .return-home-link')?.getAttribute('href'), removed:document.querySelector('nav .nav-links a[href=\"teams.html\"]')!==null, css:!!document.styleSheets.length}))()");
       if (result.width !== width || result.scroll > width + 1 || result.body > width + 1 ||
-        result.nav !== 10 || !result.css || (name !== "index" && !result.h1)) {
+        result.nav !== 10 || result.mainLink !== "https://www.ctfatw.com/" || result.removed || !result.css || (name !== "index" && !result.h1)) {
         throw Error("Bad layout: " + width + "px " + name + " " + JSON.stringify(result));
       }
       if (width === 390 && name === "index") {
@@ -137,7 +139,7 @@ try {
         await screenshot("partners-390.png");
       }
     }
-    console.log("PASS " + width + "px: all ten pages, no horizontal overflow");
+    console.log("PASS " + width + "px: all nine pages, new main-site link, no horizontal overflow");
   }
 
   await call("Emulation.setDeviceMetricsOverride", {

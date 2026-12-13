@@ -35,12 +35,12 @@ NAV = [
     ("announcements.html", "大會公告", "announcements"),
     ("event-info.html", "賽事資訊", "event-info"),
     ("schedule.html", "賽程查詢", "schedule"),
-    ("teams.html", "參賽球隊", "teams"),
     ("goal-leaderboard.html", "射手榜", "goal-leaderboard"),
     ("regulations.html", "競賽規程", "regulations"),
     ("venue-map.html", "比賽場地", "venue-map"),
     ("partners.html", "相關單位", "partners"),
     ("about.html", "關於大會", "about"),
+    (OFFICIAL, "回主網頁", "main-site"),
 ]
 
 
@@ -84,7 +84,7 @@ def quick_link(href, icon, title, detail):
 
 def base(page, label, body):
     nav = ''.join(
-        f'<a href="{href}"{" aria-current=page" if key == page else ""}>{name}</a>'
+        f'<a href="{href}"{" class=return-home-link" if key == "main-site" else ""}{" aria-current=page" if key == page else ""}>{name}</a>'
         for href, name, key in NAV
     )
     short_title = "首頁" if page == "index" else label
@@ -136,7 +136,7 @@ def base(page, label, body):
       </div>
       <div class="footer-nav"><h2>賽事導覽</h2>
         <a href="announcements.html">最新公告</a><a href="event-info.html">賽事資訊</a>
-        <a href="schedule.html">賽程查詢</a><a href="teams.html">參賽球隊</a>
+        <a href="schedule.html">賽程查詢</a><a href="goal-leaderboard.html">射手榜</a>
         <a href="regulations.html">競賽規程</a><a href="venue-map.html">比賽場地</a>
       </div>
       <div class="footer-contact"><h2>大會聯絡</h2>
@@ -222,7 +222,7 @@ def home():
         </a>
         <a class="news-image-card" href="announcements.html#notice-schedule">
           <img src="assets/banner-preview.webp" width="1200" height="514" alt="2027 臺中城市盃 Coming Soon 預告主視覺" loading="lazy">
-          <div><span class="news-label">COMING SOON</span><h3>正式賽程與球隊名單</h3><p>相關內容將依大會公告陸續更新。</p></div>
+          <div><span class="news-label">COMING SOON</span><h3>正式賽程即將公告</h3><p>相關內容將依大會公告陸續更新。</p></div>
         </a>
       </div>
     </section>
@@ -253,7 +253,7 @@ def announcements():
         </article>
         <article class="announcement-card" id="notice-schedule">
           <div class="announcement-meta">{badge("賽程資訊")}<span>待大會公布</span></div>
-          <h2>正式賽程及參賽球隊名單</h2>
+          <h2>正式賽程公告資訊</h2>
           <p>依競賽規程，詳細賽程預計於活動前兩週在臺中市海線足球協會專頁公告。網站將於取得正式資料後更新各場次對戰、分組積分與賽果。</p>
           <div class="announcement-actions"><a class="text-link" href="schedule.html">前往賽程頁 ↗</a><a class="text-link" href="{OFFICIAL}" target="_blank" rel="noopener noreferrer">查看足協官方網站 ↗</a></div>
         </article>
@@ -360,23 +360,6 @@ def schedule():
         </section>
       </div>
       <p class="source-note">規程列明 1/1 預賽、1/2 淘汰賽、1/3 決賽。頁面沒有沿用前一屆賽程或比分，亦不預測未公布的對戰結果。</p>
-    </section>'''
-
-
-def teams():
-    group_tiles = ''.join(
-        f'<button class="team-group-card{" is-active" if i==0 else ""}" type="button" data-age="{name.lower()}" aria-pressed="{"true" if i==0 else "false"}"><strong>{name}</strong><span>規程預計 {count} 隊</span><small>查看組別 ↗</small></button>'
-        for i, (name, _, count) in enumerate(GROUPS)
-    )
-    return page_intro("TEAMS / CLUBS", "參賽球隊", "每一支球隊都有自己的故事。正式參賽名單與球隊介紹將依大會公告更新。", "TEAM") + f'''
-    <section class="section container">
-      {section_heading("THE TEAMS", "依分齡組別探索", "下方隊數為規程規劃名額，並非已確認報名或錄取的球隊數。")}
-      <div class="team-group-grid">{group_tiles}</div>
-      <div class="teams-waiting"><span class="waiting-mark">★</span>
-        <p class="eyebrow">WELCOME TO THE CITY CUP</p><h2><span data-selected-age>U6</span> 參賽名單即將公開</h2>
-        <p>目前尚未收到此組正式參賽隊伍資料。公布後將在此提供球隊介紹、照片與隊伍資訊。</p>
-        <a class="button button-outline" href="announcements.html#notice-schedule">追蹤大會公告 ↗</a>
-      </div>
     </section>'''
 
 
@@ -493,7 +476,6 @@ PAGES = {
     "announcements": ("announcements.html", "大會公告", announcements),
     "event-info": ("event-info.html", "賽事資訊", event_info),
     "schedule": ("schedule.html", "賽程查詢", schedule),
-    "teams": ("teams.html", "參賽球隊", teams),
     "goal-leaderboard": ("goal-leaderboard.html", "即時射手榜", leaderboard),
     "regulations": ("regulations.html", "競賽規程", regulations),
     "venue-map": ("venue-map.html", "比賽場地", venues),

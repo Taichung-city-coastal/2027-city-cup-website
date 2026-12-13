@@ -1,6 +1,6 @@
 # 2027 臺中城市盃全國足球邀請賽網站
 
-以 115 年分齡足球賽的十頁資訊架構為基礎，為城市盃獨立建立完整的靜態網站。視覺設計取自本資料夾中的官方主視覺和預告 banner，以紅橘色、紫藍色、暖白與草地綠搭配臺中風景水彩畫。
+以 115 年分齡足球賽的資訊架構為基礎，為城市盃獨立建立九個靜態頁面。視覺設計取自本資料夾中的官方主視覺和預告 banner，以紅橘色、紫藍色、暖白與草地綠搭配臺中風景水彩畫。共用導覽列設有「回主網頁」，前往 https://www.ctfatw.com/。
 
 ## 頁面功能
 
@@ -10,7 +10,6 @@
 | announcements.html | 官方公告、報名提醒、賽程進度 |
 | event-info.html | 日期、分齡資格、活動流程、賽制、報名聯絡 |
 | schedule.html | 分齡切換、日期篩選、對戰、分組積分與階梯圖入口 |
-| teams.html | 分齡球隊介紹入口 |
 | goal-leaderboard.html | 分齡射手榜入口 |
 | regulations.html | 規程重點、獎勵、PDF 下載與預覽 |
 | venue-map.html | 西屯／朝馬比賽場地與外部地圖搜尋連結 |
@@ -21,9 +20,9 @@
 
 可以直接以瀏覽器開啟 index.html。也可使用 HTTP 靜態伺服器預覽，讓 PDF 及地圖嵌入更穩定。
 
-修改共通版面及頁面內容：編輯 build_site.py，再於本資料夾執行 python -X utf8 build_site.py。此命令會產生十個 HTML 頁面。樣式在 css/site.css，前端互動在 js/site.js。
+修改共通版面及頁面內容：編輯 build_site.py，再於本資料夾執行 python -X utf8 build_site.py。此命令會產生九個 HTML 頁面。樣式在 css/site.css，前端互動在 js/site.js。
 
-發佈至 GitHub Pages、Firebase Hosting 或一般靜態主機時，需一起上傳全部十頁 HTML、css、js、assets、主視覺.jpg、banner.jfif 及 2027 臺中城市盃規程 PDF。README 與 build_site.py 只供維護使用。
+發佈至 GitHub Pages、Firebase Hosting 或一般靜態主機時，需一起上傳全部九頁 HTML、css、js、assets、主視覺.jpg、banner.jfif 及 2027 臺中城市盃規程 PDF。README 與 build_site.py 只供維護使用。「參賽球隊」獨立頁面已移除。
 
 ## 相關單位標誌來源
 
@@ -36,7 +35,7 @@
 
 ## 正式賽事資料
 
-目前所提供的競賽規程並未包含正式球隊名單、各場對戰與進球紀錄。因此球隊、比分、積分、階梯圖和射手榜先展示待公告狀態，未引用 115 年賽事的任何資料來源。
+目前所提供的競賽規程並未包含正式球隊名單、各場對戰與進球紀錄。因此比分、積分、階梯圖和射手榜先展示待公告狀態，未引用 115 年賽事的任何資料來源。
 
 取得正式對戰表後可將 js/fixtures.js 中的 CITY_CUP_FIXTURES 空陣列換成已確認場次，單筆格式包括 group（U6/U8/U10/U11/U12/U15）、date（YYYY-MM-DD）、time（HH:MM）、field（場地）、home、away、homeScore、awayScore。成績尚未確認時，兩個 Score 欄位使用 null。
 
