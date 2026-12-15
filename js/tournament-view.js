@@ -237,27 +237,31 @@
     if (age === "u11" && config.final === 30) {
       const order = ["A1", "D2", "B1", "C2", "C1", "B2", "D1", "A2"];
       return {
-        width:1100, height:1060, seedOrder:order,
+        width:1100, height:1160, seedOrder:order,
         seeds:seed(order, [65, 195, 315, 445, 655, 785, 905, 1035], 600),
+        lowerSources:{
+          L15:{x:130,y:735}, L16:{x:380,y:735},
+          L17:{x:720,y:735}, L18:{x:970,y:735}
+        },
         matches:new Map([
           [15, {x:130, y:440, stage:1}], [16, {x:380, y:440, stage:1}],
           [17, {x:720, y:440, stage:1}], [18, {x:970, y:440, stage:1}],
           [23, {x:255, y:255, stage:2}], [24, {x:845, y:255, stage:2}],
           [29, {x:550, y:175, stage:3, label:"季軍戰"}],
           [30, {x:550, y:72, stage:3, label:"冠軍戰"}],
-          [21, {x:255, y:720, stage:2}], [22, {x:845, y:720, stage:2}],
-          [27, {x:550, y:840, stage:3, label:"第七名戰"}],
-          [28, {x:550, y:940, stage:3, label:"第五名戰"}]
+          [21, {x:255, y:810, stage:2}], [22, {x:845, y:810, stage:2}],
+          [27, {x:550, y:930, stage:3, label:"第七名戰"}],
+          [28, {x:550, y:1030, stage:3, label:"第五名戰"}]
         ]),
         routes:new Map([
-          ["21:L15", "M 130 440 V 660 H 255 V 720"],
-          ["21:L16", "M 380 440 V 660 H 255 V 720"],
-          ["22:L17", "M 720 440 V 660 H 845 V 720"],
-          ["22:L18", "M 970 440 V 660 H 845 V 720"],
-          ["27:L21", "M 255 720 H 315 V 790 H 550 V 840"],
-          ["27:L22", "M 845 720 H 785 V 790 H 550 V 840"],
-          ["28:W21", "M 255 720 H 195 V 890 H 550 V 940"],
-          ["28:W22", "M 845 720 H 905 V 890 H 550 V 940"]
+          ["21:L15", "M 130 735 V 785 H 255 V 810"],
+          ["21:L16", "M 380 735 V 785 H 255 V 810"],
+          ["22:L17", "M 720 735 V 785 H 845 V 810"],
+          ["22:L18", "M 970 735 V 785 H 845 V 810"],
+          ["27:L21", "M 255 810 H 315 V 880 H 550 V 930"],
+          ["27:L22", "M 845 810 H 785 V 880 H 550 V 930"],
+          ["28:W21", "M 255 810 H 195 V 980 H 550 V 1030"],
+          ["28:W22", "M 845 810 H 905 V 980 H 550 V 1030"]
         ])
       };
     }
@@ -269,7 +273,8 @@
     container.append(make("h3", "cup-tournament-title", config.title));
     const panel = make("div", "cup-bracket-panel");
     const toolbar = make("div", "cup-bracket-toolbar");
-    toolbar.append(make("span", "cup-bracket-hint", "由下往上晉級 · 拖曳及縮放"));
+    toolbar.append(make("span", "cup-bracket-hint", age === "u11" ?
+      "勝隊向上、敗隊向下 · 拖曳及縮放" : "由下往上晉級 · 拖曳及縮放"));
     const commands = [
       ["重播", "重播晉級動畫"], ["−", "縮小"], ["適合", "自動縮放"], ["+", "放大"]
     ];
@@ -315,6 +320,13 @@
       label.append(make("strong", "", token), make("small", "", participant(token) || "待定"));
       canvas.append(label);
     });
+    Object.entries(layout.lowerSources || {}).forEach(([ref, point]) => {
+      const source = make("div", "cup-bracket-source", "(" + ref.slice(1) + ")敗");
+      source.style.left = point.x + "px";
+      source.style.top = (point.y - 36) + "px";
+      source.title = participant(ref) || source.textContent;
+      canvas.append(source);
+    });
     for (const m of config.matches) {
       const node = layout.matches.get(m.id);
       if (!node) continue;
@@ -349,13 +361,13 @@
         isPlacementDashed ? node.y + 7 : node.y + 16) + "px";
       const stageLabel = node.label || (m.id === config.final ? "決賽" : isBronze ? "季軍戰" : "");
       if (stageLabel) marker.append(make("span", "cup-bracket-stage", stageLabel));
-      marker.append(make("strong", "", "第 " + m.id + " 場"));
+      marker.append(make("strong", "", "(" + m.id + ")"));
       if (state?.goals) {
         const score = make("span", "cup-bracket-score", state.goals.join(" : "));
         scoreEls.push({element:score, stage:node.stage});
         marker.append(score);
       }
-      marker.title = "第 " + m.id + " 場｜" + m.refs.map((ref, i) => state?.participants?.[i] || ref).join(" 對 ");
+      marker.title = "(" + m.id + ")｜" + m.refs.map((ref, i) => state?.participants?.[i] || ref).join(" 對 ");
       canvas.append(marker);
     }
     let scale = 1, timers = [], destroyed = false;
