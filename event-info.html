@@ -12,8 +12,12 @@
   <title>賽事資訊｜2027 臺中城市盃全國足球邀請賽</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/site.css">
+  <script src="js/results.js" defer></script>
   <script src="js/fixtures.js" defer></script>
+  <script src="js/tournament-data.js" defer></script>
+  <script src="js/tournament-view.js" defer></script>
   <script src="js/site.js" defer></script>
+  <script src="js/live-schedule.js" defer></script>
 </head>
 <body data-page="event-info">
   <a href="#main" class="skip-link">跳至主要內容</a>
@@ -53,7 +57,7 @@
     </section>
     <section class="section section-tint" id="groups"><div class="container">
       <div class="section-heading"><div><p class="eyebrow">AGE GROUPS</p><h2>競賽組別與資格</h2><p>出生日期與預計參賽隊數依大會所提供競賽規程。</p></div></div>
-      <div class="group-info-grid"><div class="group-info-card"><span>U6</span><strong>2020/09/01<small> 以後出生</small></strong><p>規程預計 8 隊</p><p>比賽場地：西屯8人制</p></div><div class="group-info-card"><span>U8</span><strong>2018/09/01<small> 以後出生</small></strong><p>規程預計 16 隊</p><p>比賽場地：西屯8人制</p></div><div class="group-info-card"><span>U10</span><strong>2016/09/01<small> 以後出生</small></strong><p>規程預計 16 隊</p><p>比賽場地：西屯11人制</p></div><div class="group-info-card"><span>U11</span><strong>2015/09/01<small> 以後出生</small></strong><p>規程預計 16 隊</p><p>比賽場地：朝馬足球場A</p></div><div class="group-info-card"><span>U12</span><strong>2014/09/01<small> 以後出生</small></strong><p>規程預計 16 隊</p><p>比賽場地：朝馬足球場A</p></div><div class="group-info-card"><span>U15</span><strong>2011/09/01<small> 以後出生</small></strong><p>規程預計 6 隊</p><p>比賽場地：待大會公告</p></div></div>
+      <div class="group-info-grid"><div class="group-info-card"><span>U6</span><strong>2020/09/01<small> 以後出生</small></strong><p>規程預計 8 隊</p><p>比賽場地：西屯8人制</p></div><div class="group-info-card"><span>U8</span><strong>2018/09/01<small> 以後出生</small></strong><p>規程預計 16 隊</p><p>比賽場地：西屯8人制</p></div><div class="group-info-card"><span>U10</span><strong>2016/09/01<small> 以後出生</small></strong><p>規程預計 16 隊</p><p>比賽場地：西屯11人制</p></div><div class="group-info-card"><span>U11</span><strong>2015/09/01<small> 以後出生</small></strong><p>規程預計 16 隊</p><p>比賽場地：朝馬足球場A</p></div><div class="group-info-card"><span>U12</span><strong>2014/09/01<small> 以後出生</small></strong><p>規程預計 16 隊</p><p>比賽場地：朝馬足球場A</p></div></div>
       <p class="info-note">組別出生日期以西元計算。各組名額及資格仍以主辦單位最新公告為準。</p>
     </div></section>
     <section class="section container" id="program">
@@ -79,7 +83,7 @@
       <div class="section-heading"><div><p class="eyebrow">MATCH RULES</p><h2>賽制與比賽須知</h2></div></div>
       <div class="detail-grid">
         <article class="detail-card"><span class="detail-icon">01</span><h3>比賽形式</h3><p>本屆採五人制、八人制。規程明列 U6、U8 採五人制，U10、U12 採八人制；其餘細節請以正式賽程及大會說明為準。</p></article>
-        <article class="detail-card"><span class="detail-icon">02</span><h3>賽事時間</h3><p>U6、U8 每半場 15 分鐘；U10、U12、U15 每半場 20 分鐘，中場均休息 5 分鐘。U11 賽時請以後續公告確認。</p></article>
+        <article class="detail-card"><span class="detail-icon">02</span><h3>賽事時間</h3><p>U6、U8 每半場 15 分鐘；U10、U12 每半場 20 分鐘，中場均休息 5 分鐘。U11 賽時請以後續公告確認。</p></article>
         <article class="detail-card"><span class="detail-icon">03</span><h3>小組積分</h3><p>小組循環賽勝 3 分、和 1 分、敗 0 分。各組依大會規程決定晉級隊伍及同分排名。</p></article>
         <article class="detail-card"><span class="detail-icon">04</span><h3>淘汰與決賽</h3><p>淘汰賽平手不加時，依規程以 PK 決定勝負；準決賽與決賽有另訂的 PK 規則。</p></article>
       </div>

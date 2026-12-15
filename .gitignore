@@ -3,6 +3,11 @@
 
 # Local QA images and browser profiles
 .qa/*.png
+.qa/chrome-cup*/
+.qa/live-*.txt
+.qa/verify-*.txt
+.qa/*-dom*.txt
+.qa/live-dom.html
 .chrome-qa-profile/
 .edge-qa-profile/
 

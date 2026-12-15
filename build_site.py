@@ -18,7 +18,6 @@ GROUPS = [
     ("U10", "2016/09/01", 16),
     ("U11", "2015/09/01", 16),
     ("U12", "2014/09/01", 16),
-    ("U15", "2011/09/01", 6),
 ]
 # Official venue allocations supplied by the organizer after the initial plan.
 # The "11人制" and "8人制" labels identify field areas, not match formats.
@@ -28,7 +27,6 @@ VENUE_BY_GROUP = {
     "U10": "西屯11人制",
     "U11": "朝馬足球場A",
     "U12": "朝馬足球場A",
-    "U15": "待大會公告",
 }
 NAV = [
     ("index.html", "首頁", "index"),
@@ -102,8 +100,12 @@ def base(page, label, body):
   <title>{short_title}｜{EVENT}</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/site.css">
+  <script src="js/results.js" defer></script>
   <script src="js/fixtures.js" defer></script>
+  <script src="js/tournament-data.js" defer></script>
+  <script src="js/tournament-view.js" defer></script>
   <script src="js/site.js" defer></script>
+  <script src="js/live-schedule.js" defer></script>
 </head>
 <body data-page="{page}">
   <a href="#main" class="skip-link">跳至主要內容</a>
@@ -209,7 +211,7 @@ def home():
       </div>
     </section>
     <section class="section container">
-      {section_heading("AGE GROUPS", "六大分齡組別", "從 U6 到 U15，每個年齡都有屬於自己的舞台。", ("event-info.html#groups", "查看組別資格"))}
+      {section_heading("AGE GROUPS", "五大分齡組別", "從 U6 到 U12，每個年齡都有屬於自己的舞台。", ("event-info.html#groups", "查看組別資格"))}
       <div class="groups-strip">{groups}</div>
     </section>
     <section class="section container">
@@ -276,7 +278,7 @@ def announcements():
         <article class="announcement-card">
           <div class="announcement-meta">{badge("場地資訊")}<span>2027.01.01—01.03</span></div>
           <h2>比賽場地與三日活動流程</h2>
-          <p>西屯11人制安排 U10、西屯8人制安排 U6 與 U8、朝馬足球場A 安排 U11 與 U12。U15 場地待公告。各日均安排 07:00–08:00 球隊報到。</p>
+          <p>西屯11人制安排 U10、西屯8人制安排 U6 與 U8、朝馬足球場A 安排 U11 與 U12。各日均安排 07:00–08:00 球隊報到。</p>
           <a class="text-link" href="venue-map.html">查看場地資訊 ↗</a>
         </article>
       </div>
@@ -320,7 +322,7 @@ def event_info():
       {section_heading("MATCH RULES", "賽制與比賽須知")}
       <div class="detail-grid">
         <article class="detail-card"><span class="detail-icon">01</span><h3>比賽形式</h3><p>本屆採五人制、八人制。規程明列 U6、U8 採五人制，U10、U12 採八人制；其餘細節請以正式賽程及大會說明為準。</p></article>
-        <article class="detail-card"><span class="detail-icon">02</span><h3>賽事時間</h3><p>U6、U8 每半場 15 分鐘；U10、U12、U15 每半場 20 分鐘，中場均休息 5 分鐘。U11 賽時請以後續公告確認。</p></article>
+        <article class="detail-card"><span class="detail-icon">02</span><h3>賽事時間</h3><p>U6、U8 每半場 15 分鐘；U10、U12 每半場 20 分鐘，中場均休息 5 分鐘。U11 賽時請以後續公告確認。</p></article>
         <article class="detail-card"><span class="detail-icon">03</span><h3>小組積分</h3><p>小組循環賽勝 3 分、和 1 分、敗 0 分。各組依大會規程決定晉級隊伍及同分排名。</p></article>
         <article class="detail-card"><span class="detail-icon">04</span><h3>淘汰與決賽</h3><p>淘汰賽平手不加時，依規程以 PK 決定勝負；準決賽與決賽有另訂的 PK 規則。</p></article>
       </div>
@@ -342,40 +344,34 @@ def schedule():
     tabs = [
         ("matches", "比賽賽程"),
         ("groups", "小組圖與積分"),
-        ("bracket", "對戰階梯圖"),
+        ("bracket", "複賽對戰圖"),
     ]
     buttons = ''.join(
-        f'<button type="button" class="schedule-tab{" is-active" if i==0 else ""}" data-tab="{id}" aria-selected="{"true" if i==0 else "false"}" role="tab" aria-controls="tab-panel-{id}" id="tab-{id}">{title}</button>'
+        f'<button type="button" class="schedule-tab{" is-active" if i==0 else ""}" data-tab="{id}" aria-selected="{"true" if i==0 else "false"}" role="tab" aria-controls="tab-panel-{id}" id="tab-{id}"{" hidden" if id=="bracket" else ""}>{title}</button>'
         for i, (id, title) in enumerate(tabs)
     )
-    day_buttons = ''.join(f'<button type="button" class="day-filter{" is-active" if i==0 else ""}" data-day="{day}" aria-pressed="{"true" if i==0 else "false"}">{label}</button>' for i, (day, label) in enumerate([("all", "全部日期"), ("2027-01-01", "1/1 預賽"), ("2027-01-02", "1/2 淘汰"), ("2027-01-03", "1/3 決賽")]))
-    return page_intro("MATCH CENTER / FIXTURES", "賽程查詢", "選擇歲組查看賽事安排；正式對戰、比分及積分將隨大會公告更新。", "MATCH") + f'''
+    day_buttons = ''.join(f'<button type="button" class="day-filter{" is-active" if i==0 else ""}" data-day="{day}" aria-pressed="{"true" if i==0 else "false"}"{" hidden" if day=="2027-01-01" else ""}>{label}</button>' for i, (day, label) in enumerate([("all", "全部日期"), ("2027-01-01", "1/1"), ("2027-01-02", "1/2"), ("2027-01-03", "1/3")]))
+    return page_intro("MATCH CENTER / FIXTURES", "賽程查詢", "依五個歲組查看正式賽程、小組名單與積分，以及複賽對戰配置。", "MATCH") + f'''
     <section class="section container">
       <div class="schedule-shell">
         <div class="schedule-controls">
           <div><p class="control-label">選擇分齡組別</p>{group_pills()}</div>
-          <div><p class="control-label">選擇比賽日期</p><div class="day-picker">{day_buttons}</div></div>
+          <div data-schedule-days><p class="control-label">選擇比賽日期</p><div class="day-picker">{day_buttons}</div></div>
         </div>
-        <div class="schedule-head"><div><span class="eyebrow">MATCH CENTER</span><h2><span data-active-group>U6</span> 賽事資訊</h2><p class="schedule-venue">比賽場地：<strong data-group-venue>西屯8人制</strong></p></div>{badge("正式賽程待公告", "pill-red")}</div>
+        <div class="schedule-head"><div><span class="eyebrow">MATCH CENTER</span><h2><span data-active-group>U6</span> 賽事資訊</h2><p class="schedule-venue">比賽場地：<strong data-group-venue>西屯8人制</strong></p><p class="schedule-live" data-live-schedule-status data-status="loading">正在同步 Google 試算表…</p></div>{badge("正式賽程已載入", "pill-red")}</div>
         <div class="schedule-tabs" role="tablist" aria-label="賽事資料分類">{buttons}</div>
         <section id="tab-panel-matches" class="schedule-tab-panel" role="tabpanel" aria-labelledby="tab-matches">
-          <div data-fixture-list></div>
+          <div class="fixture-search"><label class="control-label" for="fixture-search">搜尋賽程</label><div class="fixture-search-row"><input type="search" id="fixture-search" data-fixture-search placeholder="隊名、組別、場次、場地或時間" autocomplete="off"><button type="button" data-fixture-clear disabled>清除</button></div></div>
+          <div class="fixture-list" data-fixture-list></div>
           <div class="empty-state" data-fixtures-empty>
-            <span class="empty-symbol">⚽</span><p class="eyebrow">MATCHES COMING SOON</p><h3>正式對戰表尚未公布</h3>
-            <p>目前可先查閱三日賽事流程。正式場次、時間、球隊名稱與比分將在大會發布後呈現。</p>
-            <a class="button button-outline" href="event-info.html#program">查看活動流程 ↗</a>
+            <p class="eyebrow">NO MATCHES</p><h3>此日期沒有安排比賽</h3>
+            <p data-fixtures-empty-hint>可切換「全部日期」或其他日期查看已公布的場次。</p>
           </div>
         </section>
-        <section id="tab-panel-groups" class="schedule-tab-panel" role="tabpanel" aria-labelledby="tab-groups" hidden>
-          <div class="empty-state"><span class="empty-symbol">◎</span><p class="eyebrow">GROUP STANDINGS</p><h3><span data-selected-age>U6</span> 小組積分待公布</h3>
-            <p>待正式分組名單與比賽成績公布後，將顯示各組對戰圖與積分表。</p></div>
-        </section>
-        <section id="tab-panel-bracket" class="schedule-tab-panel" role="tabpanel" aria-labelledby="tab-bracket" hidden>
-          <div class="empty-state"><span class="empty-symbol">⌁</span><p class="eyebrow">KNOCKOUT BRACKET</p><h3><span data-selected-age>U6</span> 對戰階梯圖待公布</h3>
-            <p>淘汰賽籤位與晉級路徑，將依大會正式對戰表建立。</p></div>
-        </section>
+        <section id="tab-panel-groups" class="schedule-tab-panel" role="tabpanel" aria-labelledby="tab-groups" hidden><div data-groups-view></div></section>
+        <section id="tab-panel-bracket" class="schedule-tab-panel" role="tabpanel" aria-labelledby="tab-bracket" hidden><div data-bracket-view></div></section>
       </div>
-      <p class="source-note">規程列明 1/1 預賽、1/2 淘汰賽、1/3 決賽。頁面沒有沿用前一屆賽程或比分，亦不預測未公布的對戰結果。</p>
+      <p class="source-note">賽程及比分由 <a href="https://docs.google.com/spreadsheets/d/1r1Jn7HR4jP82QwpigsLMhTCdDJK3TvVeJyIojaRDQt0" target="_blank" rel="noopener noreferrer">2027 城市盃公開 Google 試算表</a> 讀取，每 30 秒自動更新；無法連線時使用已核對的 134 場備援賽程。原始表格部分日期年份已校正為 2027，未公布比分及晉級結果維持待定。</p>
     </section>'''
 
 
@@ -397,7 +393,7 @@ def leaderboard():
 
 def regulations():
     highlights = [
-        ("六大分齡", "U6、U8、U10、U11、U12、U15"),
+        ("五大分齡", "U6、U8、U10、U11、U12"),
         ("小組賽積分", "勝 3 分／和 1 分／敗 0 分"),
         ("球員名額", "五人制 12 人、八人制 16 人"),
         ("前三名獎勵", "購物兌換禮金、獎盃與獎牌"),
@@ -433,7 +429,7 @@ def venues():
       </article>''' for no, name, role, note, map_query in locations)
     return page_intro("THE VENUES / TAICHUNG", "比賽場地", "在臺中城市的綠茵場上，迎接每一場精彩對決。", "MAP") + f'''
     <section class="section container">
-      {section_heading("VENUE DIRECTORY", "球場資訊", "依大會最新指定分配場地；U15 比賽場地尚待公告，個別場次請以正式賽程為準。")}
+      {section_heading("VENUE DIRECTORY", "球場資訊", "依大會最新指定分配場地；個別場次請以正式賽程為準。")}
       <div class="venue-grid">{cards}</div>
       <p class="info-note">「西屯11人制／西屯8人制」是球場區域名稱，不代表各歲組實際比賽人制。</p>
       <div class="venue-note"><span aria-hidden="true">ⓘ</span><p>各球場完整街道地址及實際入口、報到位置請以主辦單位通知為準；球場卡片提供外部 Google 地圖搜尋連結。</p></div>

@@ -12,8 +12,12 @@
   <title>賽程查詢｜2027 臺中城市盃全國足球邀請賽</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/site.css">
+  <script src="js/results.js" defer></script>
   <script src="js/fixtures.js" defer></script>
+  <script src="js/tournament-data.js" defer></script>
+  <script src="js/tournament-view.js" defer></script>
   <script src="js/site.js" defer></script>
+  <script src="js/live-schedule.js" defer></script>
 </head>
 <body data-page="schedule">
   <a href="#main" class="skip-link">跳至主要內容</a>
@@ -39,36 +43,30 @@
   <main id="main">
     <section class="page-intro">
       <div class="container page-intro-inner">
-        <div><p class="eyebrow">MATCH CENTER / FIXTURES</p><h1>賽程查詢</h1><p class="page-lead">選擇歲組查看賽事安排；正式對戰、比分及積分將隨大會公告更新。</p></div>
+        <div><p class="eyebrow">MATCH CENTER / FIXTURES</p><h1>賽程查詢</h1><p class="page-lead">依五個歲組查看正式賽程、小組名單與積分，以及複賽對戰配置。</p></div>
         <span class="page-intro-mark" aria-hidden="true">MATCH</span>
       </div>
     </section>
     <section class="section container">
       <div class="schedule-shell">
         <div class="schedule-controls">
-          <div><p class="control-label">選擇分齡組別</p><div class="age-picker" role="group" aria-label="選擇比賽組別"><button class="age-chip is-active" type="button" data-age="u6" aria-pressed="true">U6</button><button class="age-chip" type="button" data-age="u8" aria-pressed="false">U8</button><button class="age-chip" type="button" data-age="u10" aria-pressed="false">U10</button><button class="age-chip" type="button" data-age="u11" aria-pressed="false">U11</button><button class="age-chip" type="button" data-age="u12" aria-pressed="false">U12</button><button class="age-chip" type="button" data-age="u15" aria-pressed="false">U15</button></div></div>
-          <div><p class="control-label">選擇比賽日期</p><div class="day-picker"><button type="button" class="day-filter is-active" data-day="all" aria-pressed="true">全部日期</button><button type="button" class="day-filter" data-day="2027-01-01" aria-pressed="false">1/1 預賽</button><button type="button" class="day-filter" data-day="2027-01-02" aria-pressed="false">1/2 淘汰</button><button type="button" class="day-filter" data-day="2027-01-03" aria-pressed="false">1/3 決賽</button></div></div>
+          <div><p class="control-label">選擇分齡組別</p><div class="age-picker" role="group" aria-label="選擇比賽組別"><button class="age-chip is-active" type="button" data-age="u6" aria-pressed="true">U6</button><button class="age-chip" type="button" data-age="u8" aria-pressed="false">U8</button><button class="age-chip" type="button" data-age="u10" aria-pressed="false">U10</button><button class="age-chip" type="button" data-age="u11" aria-pressed="false">U11</button><button class="age-chip" type="button" data-age="u12" aria-pressed="false">U12</button></div></div>
+          <div data-schedule-days><p class="control-label">選擇比賽日期</p><div class="day-picker"><button type="button" class="day-filter is-active" data-day="all" aria-pressed="true">全部日期</button><button type="button" class="day-filter" data-day="2027-01-01" aria-pressed="false" hidden>1/1</button><button type="button" class="day-filter" data-day="2027-01-02" aria-pressed="false">1/2</button><button type="button" class="day-filter" data-day="2027-01-03" aria-pressed="false">1/3</button></div></div>
         </div>
-        <div class="schedule-head"><div><span class="eyebrow">MATCH CENTER</span><h2><span data-active-group>U6</span> 賽事資訊</h2><p class="schedule-venue">比賽場地：<strong data-group-venue>西屯8人制</strong></p></div><span class="pill pill-red">正式賽程待公告</span></div>
-        <div class="schedule-tabs" role="tablist" aria-label="賽事資料分類"><button type="button" class="schedule-tab is-active" data-tab="matches" aria-selected="true" role="tab" aria-controls="tab-panel-matches" id="tab-matches">比賽賽程</button><button type="button" class="schedule-tab" data-tab="groups" aria-selected="false" role="tab" aria-controls="tab-panel-groups" id="tab-groups">小組圖與積分</button><button type="button" class="schedule-tab" data-tab="bracket" aria-selected="false" role="tab" aria-controls="tab-panel-bracket" id="tab-bracket">對戰階梯圖</button></div>
+        <div class="schedule-head"><div><span class="eyebrow">MATCH CENTER</span><h2><span data-active-group>U6</span> 賽事資訊</h2><p class="schedule-venue">比賽場地：<strong data-group-venue>西屯8人制</strong></p><p class="schedule-live" data-live-schedule-status data-status="loading">正在同步 Google 試算表…</p></div><span class="pill pill-red">正式賽程已載入</span></div>
+        <div class="schedule-tabs" role="tablist" aria-label="賽事資料分類"><button type="button" class="schedule-tab is-active" data-tab="matches" aria-selected="true" role="tab" aria-controls="tab-panel-matches" id="tab-matches">比賽賽程</button><button type="button" class="schedule-tab" data-tab="groups" aria-selected="false" role="tab" aria-controls="tab-panel-groups" id="tab-groups">小組圖與積分</button><button type="button" class="schedule-tab" data-tab="bracket" aria-selected="false" role="tab" aria-controls="tab-panel-bracket" id="tab-bracket" hidden>複賽對戰圖</button></div>
         <section id="tab-panel-matches" class="schedule-tab-panel" role="tabpanel" aria-labelledby="tab-matches">
-          <div data-fixture-list></div>
+          <div class="fixture-search"><label class="control-label" for="fixture-search">搜尋賽程</label><div class="fixture-search-row"><input type="search" id="fixture-search" data-fixture-search placeholder="隊名、組別、場次、場地或時間" autocomplete="off"><button type="button" data-fixture-clear disabled>清除</button></div></div>
+          <div class="fixture-list" data-fixture-list></div>
           <div class="empty-state" data-fixtures-empty>
-            <span class="empty-symbol">⚽</span><p class="eyebrow">MATCHES COMING SOON</p><h3>正式對戰表尚未公布</h3>
-            <p>目前可先查閱三日賽事流程。正式場次、時間、球隊名稱與比分將在大會發布後呈現。</p>
-            <a class="button button-outline" href="event-info.html#program">查看活動流程 ↗</a>
+            <p class="eyebrow">NO MATCHES</p><h3>此日期沒有安排比賽</h3>
+            <p data-fixtures-empty-hint>可切換「全部日期」或其他日期查看已公布的場次。</p>
           </div>
         </section>
-        <section id="tab-panel-groups" class="schedule-tab-panel" role="tabpanel" aria-labelledby="tab-groups" hidden>
-          <div class="empty-state"><span class="empty-symbol">◎</span><p class="eyebrow">GROUP STANDINGS</p><h3><span data-selected-age>U6</span> 小組積分待公布</h3>
-            <p>待正式分組名單與比賽成績公布後，將顯示各組對戰圖與積分表。</p></div>
-        </section>
-        <section id="tab-panel-bracket" class="schedule-tab-panel" role="tabpanel" aria-labelledby="tab-bracket" hidden>
-          <div class="empty-state"><span class="empty-symbol">⌁</span><p class="eyebrow">KNOCKOUT BRACKET</p><h3><span data-selected-age>U6</span> 對戰階梯圖待公布</h3>
-            <p>淘汰賽籤位與晉級路徑，將依大會正式對戰表建立。</p></div>
-        </section>
+        <section id="tab-panel-groups" class="schedule-tab-panel" role="tabpanel" aria-labelledby="tab-groups" hidden><div data-groups-view></div></section>
+        <section id="tab-panel-bracket" class="schedule-tab-panel" role="tabpanel" aria-labelledby="tab-bracket" hidden><div data-bracket-view></div></section>
       </div>
-      <p class="source-note">規程列明 1/1 預賽、1/2 淘汰賽、1/3 決賽。頁面沒有沿用前一屆賽程或比分，亦不預測未公布的對戰結果。</p>
+      <p class="source-note">賽程及比分由 <a href="https://docs.google.com/spreadsheets/d/1r1Jn7HR4jP82QwpigsLMhTCdDJK3TvVeJyIojaRDQt0" target="_blank" rel="noopener noreferrer">2027 城市盃公開 Google 試算表</a> 讀取，每 30 秒自動更新；無法連線時使用已核對的 134 場備援賽程。原始表格部分日期年份已校正為 2027，未公布比分及晉級結果維持待定。</p>
     </section></main>
   <footer class="site-footer">
     <div class="container footer-top">
