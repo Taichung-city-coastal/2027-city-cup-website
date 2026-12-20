@@ -396,6 +396,7 @@ strong,b{font-weight:850}
 .partner-name-fallback{display:grid;place-items:center;min-width:88px;min-height:72px;padding:10px 14px;border:1px dashed #d5bcc8;border-radius:14px;background:#f5eaf0;color:#8c5265;font-size:1.1rem;font-weight:950;letter-spacing:.09em}
 .partner-card strong{font-size:1.07rem;line-height:1.6}
 .partner-card a{margin-top:auto;padding-top:10px;color:#915069;font-size:.8rem;font-weight:800}
+.partner-card a.partner-logo-wrap{margin-top:0;padding:10px}
 .partner-unverified{margin-top:auto;padding-top:10px;color:#8b8088;font-size:.73rem}
 .partner-source-note{margin:18px 0 0;color:#786f79;font-size:.8rem}
 .poster-partners{margin-top:62px}

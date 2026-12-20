@@ -438,27 +438,27 @@ def venues():
 
 def partners():
     partners = [
-        ("指導單位", "臺中市政府運動局", "https://www.sport.taichung.gov.tw/", "sport.webp", ""),
-        ("主辦單位", "臺中市海線足球協會", "https://www.ctfatw.com/", "coastal.webp", ""),
-        ("主辦單位", "臺中市山海屯運動協會", "", "", "山海屯"),
-        ("協辦單位", "國立臺灣體育運動大學", "https://www.ntus.edu.tw/", "ntus.webp", ""),
+        ("指導單位", "臺中市政府運動局", "https://www.sport.taichung.gov.tw/", "assets/partners/sport.webp", ""),
+        ("主辦單位", "臺中市海線足球協會", "https://www.ctfatw.com/", "assets/partners/coastal.webp", ""),
+        ("主辦單位", "臺中市山海屯運動協會", "https://www.facebook.com/photo/?fbid=122103609578809957&set=a.122103609590809957", "assets/山海屯_logo.jpg", ""),
+        ("協辦單位", "國立臺灣體育運動大學", "https://www.ntus.edu.tw/", "assets/partners/ntus.webp", ""),
         ("協辦單位", "為炘國際有限公司", "", "", "為炘"),
         ("協辦單位", "臺中市西屯區體育會足球委員會", "", "", "西屯"),
     ]
     cards = ''.join(f'''
       <article class="partner-card">
         <span class="partner-category">{role}</span>
-        <div class="partner-logo-wrap">
-          {f'<img src="assets/partners/{logo}" alt="{name}官方標誌" loading="lazy" decoding="async">' if logo else f'<span class="partner-name-fallback" aria-hidden="true">{short}</span>'}
-        </div>
+        {f'<a class="partner-logo-wrap" href="{escape(url, quote=True)}" target="_blank" rel="noopener noreferrer">' if url and logo else '<div class="partner-logo-wrap">'}
+          {f'<img src="{logo}" alt="{name}官方標誌" loading="lazy" decoding="async">' if logo else f'<span class="partner-name-fallback" aria-hidden="true">{short}</span>'}
+        {'</a>' if url and logo else '</div>'}
         <strong>{name}</strong>
-        {f'<a href="{url}" target="_blank" rel="noopener noreferrer">官方網站 ↗</a>' if url else '<span class="partner-unverified">正式標誌待確認</span>'}
+        {f'<a href="{escape(url, quote=True)}" target="_blank" rel="noopener noreferrer">{"Facebook" if "facebook.com/" in url else "官方網站"} ↗</a>' if url else '<span class="partner-unverified">正式標誌待確認</span>'}
       </article>''' for role, name, url, logo, short in partners)
     return page_intro("TOGETHER WE PLAY", "相關單位", "感謝各單位攜手推動城市足球，讓孩子擁有更多發光的舞台。", "TEAM") + f'''
     <section class="section container">
       {section_heading("ORGANIZERS & PARTNERS", "賽事合作夥伴")}
       <div class="partner-grid">{cards}</div>
-      <p class="partner-source-note">圖像來源：臺中市政府運動局、臺中市海線足球協會及國立臺灣體育運動大學官方網站。其他單位尚未找到能核對的正式標誌，暫以名稱呈現。</p>
+      <p class="partner-source-note">圖像來源：臺中市政府運動局、臺中市海線足球協會及國立臺灣體育運動大學官方網站；臺中市山海屯運動協會標誌由大會提供。</p>
       <div class="poster-partners"><p class="eyebrow">THE OFFICIAL KEY VISUAL</p><h2>2027 城市盃主視覺</h2><img src="主視覺.jpg" width="1810" height="905" loading="lazy" alt="2027 城市盃官方主視覺及相關單位標誌"></div>
       <p class="source-note">各單位角色依大會競賽規程及主視覺整理，正式對外名稱以大會最後確認版本為準。</p>
     </section>'''

@@ -31,7 +31,8 @@
 - 臺中市政府運動局：來源 https://www.sport.taichung.gov.tw/media/992651/臺中市政府運動局logo3.png （該局官網首頁的標誌）。
 - 臺中市海線足球協會：來源 https://www.ctfatw.com/media/association-logo.jpg （協會網站的足球風車會徽）。
 - 國立臺灣體育運動大學：來源 https://www.ntus.edu.tw/upload/cht/article/d606ad73f13135ee6252c615b863b22e.png （校方「校徽」介紹頁）。
-- 臺中市山海屯運動協會、為炘國際有限公司、臺中市西屯區體育會足球委員會：尚未確認可對應的正式圖片；為避免誤植他會或同名企業的標誌，暫以單位文字呈現，取得正式標誌後即可補上。
+- 臺中市山海屯運動協會：標誌由大會提供（assets/山海屯_logo.jpg），連結至 https://www.facebook.com/photo/?fbid=122103609578809957&set=a.122103609590809957 。
+- 為炘國際有限公司、臺中市西屯區體育會足球委員會：暫以單位文字呈現，取得正式標誌後即可補上。
 
 ## 正式賽事資料
 
