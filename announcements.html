@@ -8,7 +8,7 @@
   <meta property="og:type" content="website">
   <meta property="og:title" content="大會公告｜2027 臺中城市盃全國足球邀請賽">
   <meta property="og:description" content="1 月 1 日至 3 日｜臺中城市盃｜一起踢出城市的精彩。">
-  <meta property="og:image" content="主視覺.jpg">
+  <meta property="og:image" content="assets/主視覺.jpg">
   <title>大會公告｜2027 臺中城市盃全國足球邀請賽</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/site.css">
@@ -53,6 +53,18 @@
           <div class="announcement-meta"><span class="pill pill-red">晚宴公告</span><span>登記截止：<time datetime="2026-12-20">2026.12.20（日）</time></span></div>
           <h2>⚽ 臺中城市盃晚宴 ⚽</h2>
           <p class="dinner-intro">歡迎參賽球隊一同參與城市盃晚宴！</p>
+          <div class="dinner-invitation">
+            <button type="button" class="dinner-invitation-preview" data-banquet-open aria-label="放大查看晚宴邀請卡">
+              <img src="assets/邀請卡.jpg" width="1024" height="1536" alt="2027 臺中城市盃晚宴邀請卡，歡迎各球隊與教練共襄盛舉" loading="lazy">
+            </button>
+            <div class="dinner-invitation-copy">
+              <span class="eyebrow">BANQUET INVITATION</span>
+              <h3>晚宴邀請卡</h3>
+              <p>誠摯邀請各地參賽球隊、教練及足球夥伴，一同參加 1 月 2 日的城市盃晚宴。</p>
+              <button type="button" class="button button-outline" data-banquet-open>放大查看邀請卡 ↗</button>
+              <a class="text-link" href="assets/邀請卡.jpg" target="_blank" rel="noopener noreferrer">開啟原始圖片 ↗</a>
+            </div>
+          </div>
           <div class="dinner-benefits">
             <div class="dinner-benefit"><span>報名球隊免費招待</span><strong>1 桌 · 12 位</strong><small>每支報名球隊</small></div>
             <div class="dinner-benefit"><span>超過 12 位</span><strong>每位 500 元</strong><small>後續增加人數之費用</small></div>
@@ -113,5 +125,18 @@
     </div>
     <div class="container footer-bottom"><span>© 2027 TAICHUNG CITY CUP</span><span>詳細資訊及異動請以大會最新公告與正式競賽規程為準。</span></div>
   </footer>
+  <dialog class="banquet-popup" data-banquet-popup aria-labelledby="banquet-popup-title">
+    <div class="banquet-popup-content">
+      <div class="banquet-popup-header">
+        <div><span class="eyebrow">2027 CITY CUP · BANQUET INVITATION</span><h2 id="banquet-popup-title">晚宴邀請卡</h2></div>
+        <button type="button" class="banquet-popup-close" data-banquet-close aria-label="關閉晚宴邀請卡">×</button>
+      </div>
+      <img class="banquet-popup-image" src="assets/邀請卡.jpg" width="1024" height="1536" alt="2027 臺中城市盃晚宴邀請卡，1 月 2 日晚間 18:00 於竹林土雞城海鮮餐廳／竹林婚宴會館舉辦。" loading="lazy">
+      <div class="banquet-popup-actions">
+        <a href="assets/邀請卡.jpg" target="_blank" rel="noopener noreferrer" class="text-link">查看原始邀請卡 ↗</a>
+        <a href="announcements.html#notice-dinner" class="button button-primary">查看晚宴公告 ↗</a>
+      </div>
+    </div>
+  </dialog>
 </body>
 </html>

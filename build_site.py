@@ -96,7 +96,7 @@ def base(page, label, body):
   <meta property="og:type" content="website">
   <meta property="og:title" content="{short_title}｜{EVENT}">
   <meta property="og:description" content="1 月 1 日至 3 日｜臺中城市盃｜一起踢出城市的精彩。">
-  <meta property="og:image" content="主視覺.jpg">
+  <meta property="og:image" content="assets/主視覺.jpg">
   <title>{short_title}｜{EVENT}</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/site.css">
@@ -149,6 +149,19 @@ def base(page, label, body):
     </div>
     <div class="container footer-bottom"><span>© 2027 TAICHUNG CITY CUP</span><span>詳細資訊及異動請以大會最新公告與正式競賽規程為準。</span></div>
   </footer>
+  <dialog class="banquet-popup" data-banquet-popup aria-labelledby="banquet-popup-title">
+    <div class="banquet-popup-content">
+      <div class="banquet-popup-header">
+        <div><span class="eyebrow">2027 CITY CUP · BANQUET INVITATION</span><h2 id="banquet-popup-title">晚宴邀請卡</h2></div>
+        <button type="button" class="banquet-popup-close" data-banquet-close aria-label="關閉晚宴邀請卡">×</button>
+      </div>
+      <img class="banquet-popup-image" src="assets/邀請卡.jpg" width="1024" height="1536" alt="2027 臺中城市盃晚宴邀請卡，1 月 2 日晚間 18:00 於竹林土雞城海鮮餐廳／竹林婚宴會館舉辦。" loading="lazy">
+      <div class="banquet-popup-actions">
+        <a href="assets/邀請卡.jpg" target="_blank" rel="noopener noreferrer" class="text-link">查看原始邀請卡 ↗</a>
+        <a href="announcements.html#notice-dinner" class="button button-primary">查看晚宴公告 ↗</a>
+      </div>
+    </div>
+  </dialog>
 </body>
 </html>
 '''
@@ -172,7 +185,7 @@ def home():
       <div class="container">
         <div class="hero-topline"><p class="eyebrow">THE CITY IS OUR PITCH.</p><span class="hero-edition">2027 臺中 · 全國足球邀請賽 <span aria-hidden="true">✳</span></span></div>
         <div class="poster-shell">
-          <img class="hero-poster" src="主視覺.jpg" width="1810" height="905" fetchpriority="high" decoding="async"
+          <img class="hero-poster" src="assets/主視覺.jpg" width="2896" height="1448" fetchpriority="high" decoding="async"
             alt="2027 臺中城市盃全國足球邀請賽主視覺，融合臺中地標、風車、水彩風景、綠茵球場與足球，活動日期為 1 月 1 日至 3 日。">
         </div>
         <div class="hero-under">
@@ -223,7 +236,7 @@ def home():
           <span class="news-more">查看晚宴詳情 ↗</span>
         </a>
         <a class="news-image-card" href="announcements.html#notice-schedule">
-          <img src="assets/banner-preview.webp" width="1200" height="514" alt="2027 臺中城市盃 Coming Soon 預告主視覺" loading="lazy">
+          <img src="assets/主視覺.jpg" width="2896" height="1448" alt="2027 臺中城市盃全國足球邀請賽新版主視覺" loading="lazy">
           <div><span class="news-label">COMING SOON</span><h3>正式賽程即將公告</h3><p>相關內容將依大會公告陸續更新。</p></div>
         </a>
       </div>
@@ -244,6 +257,18 @@ def announcements():
           <div class="announcement-meta">{badge("晚宴公告", "pill-red")}<span>登記截止：<time datetime="2026-12-20">2026.12.20（日）</time></span></div>
           <h2>⚽ 臺中城市盃晚宴 ⚽</h2>
           <p class="dinner-intro">歡迎參賽球隊一同參與城市盃晚宴！</p>
+          <div class="dinner-invitation">
+            <button type="button" class="dinner-invitation-preview" data-banquet-open aria-label="放大查看晚宴邀請卡">
+              <img src="assets/邀請卡.jpg" width="1024" height="1536" alt="2027 臺中城市盃晚宴邀請卡，歡迎各球隊與教練共襄盛舉" loading="lazy">
+            </button>
+            <div class="dinner-invitation-copy">
+              <span class="eyebrow">BANQUET INVITATION</span>
+              <h3>晚宴邀請卡</h3>
+              <p>誠摯邀請各地參賽球隊、教練及足球夥伴，一同參加 1 月 2 日的城市盃晚宴。</p>
+              <button type="button" class="button button-outline" data-banquet-open>放大查看邀請卡 ↗</button>
+              <a class="text-link" href="assets/邀請卡.jpg" target="_blank" rel="noopener noreferrer">開啟原始圖片 ↗</a>
+            </div>
+          </div>
           <div class="dinner-benefits">
             <div class="dinner-benefit"><span>報名球隊免費招待</span><strong>1 桌 · 12 位</strong><small>每支報名球隊</small></div>
             <div class="dinner-benefit"><span>超過 12 位</span><strong>每位 500 元</strong><small>後續增加人數之費用</small></div>
@@ -459,7 +484,7 @@ def partners():
       {section_heading("ORGANIZERS & PARTNERS", "賽事合作夥伴")}
       <div class="partner-grid">{cards}</div>
       <p class="partner-source-note">圖像來源：臺中市政府運動局、臺中市海線足球協會及國立臺灣體育運動大學官方網站；臺中市山海屯運動協會標誌由大會提供。</p>
-      <div class="poster-partners"><p class="eyebrow">THE OFFICIAL KEY VISUAL</p><h2>2027 城市盃主視覺</h2><img src="主視覺.jpg" width="1810" height="905" loading="lazy" alt="2027 城市盃官方主視覺及相關單位標誌"></div>
+      <div class="poster-partners"><p class="eyebrow">THE OFFICIAL KEY VISUAL</p><h2>2027 城市盃主視覺</h2><img src="assets/主視覺.jpg" width="2896" height="1448" loading="lazy" alt="2027 城市盃官方主視覺及相關單位標誌"></div>
       <p class="source-note">各單位角色依大會競賽規程及主視覺整理，正式對外名稱以大會最後確認版本為準。</p>
     </section>'''
 
@@ -471,7 +496,7 @@ def about():
         <p>「2027 臺中城市盃全國足球邀請賽」由臺中市海線足球協會及臺中市山海屯運動協會共同籌辦，邀請各縣市的分齡足球隊伍，在臺中的球場上交流切磋。</p>
         <p>活動希望推廣基層足球、培養學童良好的運動習慣，並結合臺中城市文化，讓足球成為連結家庭、球隊與城市的力量。</p>
         <a href="event-info.html" class="button button-primary">查看賽事資訊 ↗</a>
-      </div><div class="about-art"><img src="主視覺.jpg" alt="城市盃主視覺中的臺中地標與足球元素" width="1810" height="905" loading="lazy"></div></div>
+      </div><div class="about-art"><img src="assets/主視覺.jpg" alt="城市盃主視覺中的臺中地標與足球元素" width="2896" height="1448" loading="lazy"></div></div>
     </section>
     <section class="section section-tint"><div class="container">
       {section_heading("WHY WE PLAY", "讓足球的力量延續")}

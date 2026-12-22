@@ -22,7 +22,7 @@
 
 修改共通版面及頁面內容：編輯 build_site.py，再於本資料夾執行 python -X utf8 build_site.py。此命令會產生九個 HTML 頁面。樣式在 css/site.css，前端互動在 js/site.js。
 
-發佈至 GitHub Pages、Firebase Hosting 或一般靜態主機時，需一起上傳全部九頁 HTML、css、js、assets、主視覺.jpg、banner.jfif 及 2027 臺中城市盃規程 PDF。README 與 build_site.py 只供維護使用。「參賽球隊」獨立頁面已移除。
+發佈至 GitHub Pages、Firebase Hosting 或一般靜態主機時，需一起上傳全部九頁 HTML、css、js、assets（包含 assets/主視覺.jpg 與 assets/邀請卡.jpg）、banner.jfif 及 2027 臺中城市盃規程 PDF。README 與 build_site.py 只供維護使用。「參賽球隊」獨立頁面已移除。
 
 ## 相關單位標誌來源
 

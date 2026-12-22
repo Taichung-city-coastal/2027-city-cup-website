@@ -29,6 +29,32 @@
     });
   }
 
+  var banquetPopup = document.querySelector("[data-banquet-popup]");
+  if (banquetPopup && typeof banquetPopup.showModal === "function") {
+    var banquetClose = banquetPopup.querySelector("[data-banquet-close]");
+    if (banquetClose) banquetClose.addEventListener("click", function () { banquetPopup.close(); });
+    banquetPopup.addEventListener("click", function (event) {
+      if (event.target === banquetPopup) banquetPopup.close();
+    });
+    document.querySelectorAll("[data-banquet-open]").forEach(function (button) {
+      button.addEventListener("click", function () {
+        if (!banquetPopup.open) banquetPopup.showModal();
+      });
+    });
+
+    var hasSeenBanquet = false;
+    try { hasSeenBanquet = window.sessionStorage.getItem("city-cup-2027-banquet-invitation") === "shown"; }
+    catch (error) { /* Private browsing may block session storage. */ }
+    if (!hasSeenBanquet) {
+      window.requestAnimationFrame(function () {
+        if (banquetPopup.open) return;
+        banquetPopup.showModal();
+        try { window.sessionStorage.setItem("city-cup-2027-banquet-invitation", "shown"); }
+        catch (error) { /* The invitation still opens when storage is unavailable. */ }
+      });
+    }
+  }
+
   // Use explicit Taiwan time offsets so UTC/local timezone differences cannot shift event dates.
   var countdown = document.querySelector("[data-countdown]");
   if (countdown) {
