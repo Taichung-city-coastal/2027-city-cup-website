@@ -120,9 +120,9 @@
         const item = make("div", "cup-pool-games-row");
         item.append(
           make("span", "", "第 " + game.number + " 場"),
-          make("strong", "", slots[game.i] + " vs " + slots[game.j]),
-          make("span", "", game.score || "待賽")
+          make("strong", "", slots[game.i] + " vs " + slots[game.j])
         );
+        if (game.score) item.append(make("span", "", game.score));
         list.append(item);
       });
       details.append(list);
