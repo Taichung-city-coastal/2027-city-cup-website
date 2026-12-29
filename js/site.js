@@ -245,13 +245,16 @@
       field.className = "fixture-field";
       field.textContent = fixture.field || "場地待公告";
       teams.append(homeName, versus, awayName, field);
-      var score = document.createElement("span");
-      score.className = "fixture-score";
       var hasScore = Number.isInteger(fixture.homeScore) && Number.isInteger(fixture.awayScore);
-      score.textContent = hasScore ? fixture.homeScore + " : " + fixture.awayScore +
-        (Number.isInteger(fixture.homePk) && Number.isInteger(fixture.awayPk) ?
-        " (PK " + fixture.homePk + ":" + fixture.awayPk + ")" : "") : "待賽";
-      card.append(when, teams, score);
+      card.append(when, teams);
+      if (hasScore) {
+        var score = document.createElement("span");
+        score.className = "fixture-score";
+        score.textContent = fixture.homeScore + " : " + fixture.awayScore +
+          (Number.isInteger(fixture.homePk) && Number.isInteger(fixture.awayPk) ?
+          " (PK " + fixture.homePk + ":" + fixture.awayPk + ")" : "");
+        card.append(score);
+      }
       list.append(card);
     });
     if (list.childElementCount === 0) empty.hidden = false;
