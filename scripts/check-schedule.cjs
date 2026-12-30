@@ -133,12 +133,18 @@ function verifyCoverage(age) {
   const numbers = Object.keys(tournament.PRELIM[age]).flatMap((letter) =>
     tournament.standings(age, letter).games.map((game) => game.row.matchNo));
   for (const pool of tournament.REMATCH[age] || []) {
+    const pairings = new Set();
     for (const [number,a,b] of pool.matches) {
       assert(pool.slots.includes(a) && pool.slots.includes(b));
       const row = tournament.matchById(age, number);
-      assert.deepEqual([row.home,row.away].sort(),[a,b].sort(), age + " rematch " + number);
+      const qualifiers = tournament.qualifiers(age);
+      const slot = name => pool.slots.find(s => s === name || qualifiers[s] === name);
+      const home = slot(row.home), away = slot(row.away);
+      assert(home && away && home !== away, age + " rematch " + number + " must use two slots from the same pool");
+      pairings.add([home,away].sort().join("/"));
       numbers.push(number);
     }
+    assert.equal(pairings.size, pool.slots.length * (pool.slots.length-1)/2, age + " complete round-robin pairings");
   }
   for (const board of tournament.BRACKETS[age] || []) {
     for (const match of board.matches) {

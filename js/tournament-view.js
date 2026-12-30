@@ -60,15 +60,31 @@
         const a = positions[i], b = positions[j];
         const records = byPair.get(pair(i, j)) || [];
         if (!records.length) continue;
-        picture.append(svg("line", {
-          x1: a[0], y1: a[1], x2: b[0], y2: b[1],
-          class: "cup-pool-line" + (records.some((record) => record.score) ? " has-score" : "")
-        }));
         records.sort((a, b) => a.number - b.number).forEach((record, index) => {
           if (!record.number) return;
-          const [x, centerY] = edgeLabels[slots.length][pair(i, j)];
-          const y = centerY + (index - (records.length - 1) / 2) * 42;
-          const label = svg("g", {"data-match-number": record.number});
+          const attrs = {
+            "data-match-number": record.number,
+            class: "cup-pool-line" + (record.score ? " has-score" : "")
+          };
+          let [x, y] = edgeLabels[slots.length][pair(i, j)];
+          if (records.length === 1) {
+            picture.append(svg("line", {...attrs, x1:a[0], y1:a[1], x2:b[0], y2:b[1]}));
+          } else {
+            // Repeated pairings get separate curved lines and labels located
+            // on their own curve, rather than sharing or covering an edge.
+            const dx = b[0] - a[0], dy = b[1] - a[1];
+            const length = Math.hypot(dx, dy);
+            const bend = (index - (records.length - 1) / 2) * 96;
+            const cx = (a[0] + b[0]) / 2 - dy / length * bend;
+            const cy = (a[1] + b[1]) / 2 + dx / length * bend;
+            const t = .32 + index / (records.length - 1) * .36, u = 1 - t;
+            x = u * u * a[0] + 2 * u * t * cx + t * t * b[0];
+            y = u * u * a[1] + 2 * u * t * cy + t * t * b[1];
+            picture.append(svg("path", {...attrs, fill:"none",
+              d:"M " + a.join(" ") + " Q " + cx + " " + cy + " " + b.join(" ")}));
+          }
+          const label = svg("g", {"data-match-number": record.number,
+            "data-home-slot": slots[record.i], "data-away-slot": slots[record.j]});
           label.append(svg("title", {}, "第 " + record.number + " 場：" +
             slots[record.i] + " vs " + slots[record.j] +
             (record.fullScore ? " " + record.fullScore : "")));
@@ -179,15 +195,30 @@
     if (!pools.length) return null;
     const section = make("section", "cup-tournament-section");
     section.append(make("h3", "cup-tournament-title", "複賽循環小組"));
-    section.append(make("p", "cup-tournament-subtitle", "依手繪複賽對戰關係安排；籤位隊名隨預賽排名確定後帶入。"));
+    section.append(make("p", "cup-tournament-subtitle", "依正式賽程顯示複賽對戰；籤位隊名隨預賽排名確定後帶入。"));
     const names = data.qualifiers(age), grid = make("div", "cup-pool-grid");
     for (const pool of pools) {
       const stats = pool.slots.map((label) => ({
         label, played:0, wins:0, draws:0, losses:0, gf:0, ga:0, points:0
       }));
       const scoredGames = [];
-      const games = pool.matches.map(([number, a, b]) => {
+      const key = (name) => String(name || "").normalize("NFKC").replace(/\s+/g, "").toLowerCase();
+      const slotFor = (name) => {
+        const value = key(name);
+        const candidates = pool.slots.filter(slot => key(slot) === value ||
+          (names[slot] && key(names[slot]) === value));
+        return candidates.length === 1 ? candidates[0] : null;
+      };
+      const games = pool.matches.map(([number, plannedA, plannedB]) => {
         const row = data.matchById(age, number);
+        // The pool and match numbers are fixed, but the official sheet may
+        // correct a pairing. Use its identifiable slots instead of an old
+        // hard-coded opponent, while preserving the original direction for an
+        // unchanged pairing.
+        const home = slotFor(row?.home), away = slotFor(row?.away);
+        const changedPair = home && away && home !== away &&
+          !(home === plannedA && away === plannedB) && !(home === plannedB && away === plannedA);
+        const a = changedPair ? home : plannedA, b = changedPair ? away : plannedB;
         const i = pool.slots.indexOf(a), j = pool.slots.indexOf(b);
         const first = stats[i], second = stats[j];
         const score = data.orientedScore(row, [a, b], [names[a], names[b]]);

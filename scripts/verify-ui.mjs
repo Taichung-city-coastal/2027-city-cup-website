@@ -66,19 +66,58 @@ try {
       throw Error(label + " missing/repeated chart numbers: " + JSON.stringify(actual));
     }
   };
-  const poolCheck = () => evaluate(`(() => {
+  const poolCheck = (age) => evaluate(`(() => {
     return [...document.querySelectorAll(".cup-pool-graph svg")].map(svg=>{
-      const boxes=[...svg.querySelectorAll("g[data-match-number] rect")].map(x=>x.getBoundingClientRect());
+      const labels=[...svg.querySelectorAll("g[data-match-number]")];
+      const lines=[...svg.querySelectorAll(".cup-pool-line")];
+      const boxes=labels.map(g=>g.querySelector("rect").getBoundingClientRect());
       let collisions=0;
       for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++){
         const a=boxes[i],b=boxes[j];
         if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>1 &&
            Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1)collisions++;
       }
-      return {collisions, matches:[...svg.querySelectorAll("g[data-match-number]")].map(g=>Number(g.dataset.matchNumber)),
+      const matches=labels.map(g=>Number(g.dataset.matchNumber));
+      const lineIds=lines.map(line=>Number(line.dataset.matchNumber));
+      const oneToOne=matches.length===lineIds.length &&
+        matches.every(id=>lineIds.filter(x=>x===id).length===1);
+      const placements=labels.every(g=>{
+        const line=lines.find(line=>line.dataset.matchNumber===g.dataset.matchNumber);
+        const bg=g.querySelector("rect").getBBox();
+        if(!line)return false;
+        const length=line.getTotalLength();
+        const codes=[...svg.querySelectorAll(".cup-pool-code")];
+        const endpoints=[line.getPointAtLength(0),line.getPointAtLength(length)];
+        const connects=[g.dataset.homeSlot,g.dataset.awaySlot].every(slot=>{
+          const code=codes.find(c=>c.textContent===slot);
+          return code&&endpoints.some(p=>Math.hypot(p.x-Number(code.getAttribute("x")),
+            p.y-Number(code.getAttribute("y"))+5)<1);
+        });
+        return connects&&Array.from({length:101},(_,i)=>line.getPointAtLength(length*i/100))
+          .some(p=>p.x>=bg.x&&p.x<=bg.x+bg.width&&p.y>=bg.y&&p.y<=bg.y+bg.height);
+      });
+      const scorePlacement=labels.every(g=>{
+        const score=g.querySelector(".cup-pool-match-result"), no=g.querySelector(".cup-pool-match-no");
+        if(!score)return true;
+        const number=Number(g.dataset.matchNumber);
+        const row=window.CityCupTournament.matchById(${JSON.stringify(age)},number);
+        const rematch=(window.CityCupTournament.REMATCH[${JSON.stringify(age)}]||[])
+          .flatMap(pool=>pool.matches).find(m=>m[0]===number);
+        const reversed=rematch&&row.home===g.dataset.awaySlot&&row.away===g.dataset.homeSlot;
+        const expected=reversed?row.awayScore+":"+row.homeScore:row.homeScore+":"+row.awayScore;
+        return score.textContent===expected&&
+          Number(score.getAttribute("y"))>Number(no.getAttribute("y"))&&
+          score.getAttribute("x")===no.getAttribute("x");
+      });
+      return {collisions,matches,oneToOne,placements,scorePlacement,
         scores:svg.querySelectorAll(".cup-pool-match-result").length};
     });
   })()`);
+  const checkPoolLines = (pools,label) => {
+    if(pools.some(p=>!p.oneToOne||!p.placements||!p.scorePlacement||p.collisions)) {
+      throw Error("Pool line/label/score placement failed: "+label+" "+JSON.stringify(pools));
+    }
+  };
   const addScores = (age, preliminary) => evaluate(`(() => {
     for(const row of window.CityCupTournament.fixtures.filter(row=>row.group.toLowerCase()===${JSON.stringify(age)})){
       if(row.matchNo<=${preliminary}){
@@ -122,16 +161,19 @@ try {
       }
       console.log("PASS", width, age, "pool games", check.rows.map((x) => x.matches).join("/"));
       const [preliminary,total] = expected[age];
-      const unplayed = await poolCheck();
+      const unplayed = await poolCheck(age);
       assertNumbers(unplayed.flatMap(x=>x.matches),1,preliminary,width+" "+age+" groups");
+      checkPoolLines(unplayed,width+" "+age+" groups");
       await addScores(age,preliminary);
-      const scored = await poolCheck();
+      const scored = await poolCheck(age);
       assertNumbers(scored.flatMap(x=>x.matches),1,preliminary,width+" "+age+" scored groups");
+      checkPoolLines(scored,width+" "+age+" scored groups");
       if(scored.some(x=>x.collisions||x.scores!==x.matches.length)) throw Error("Scored pool labels overlap/missing "+age);
       if(age!=="u6"){
         await visit(age,"bracket");
         await addScores(age,preliminary);
-        const pools=await poolCheck();
+        const pools=await poolCheck(age);
+        checkPoolLines(pools,width+" "+age+" rematches");
         const bracket=await evaluate(`[...document.querySelectorAll(".cup-bracket-match")].map(x=>({
           number:Number(x.dataset.matchNumber), score:!!x.querySelector(".cup-bracket-score"),
           pk:!!x.querySelector(".cup-bracket-penalty"), top:parseFloat(x.style.top)
@@ -161,6 +203,40 @@ try {
           });
         })()`);
         if(totals.some(x=>!x)) throw Error("Rematch totals do not agree with individual match results: "+age);
+        if(age==="u11"){
+          if(process.argv.includes("--capture")){
+            const rect=await evaluate(`(() => {
+              const r=document.querySelector(".cup-pool-graph svg").getBoundingClientRect();
+              return {x:r.left+scrollX,y:r.top+scrollY,width:r.width,height:r.height,scale:1};
+            })()`);
+            const shot=await call("Page.captureScreenshot",{format:"png",captureBeyondViewport:true,clip:rect});
+            fs.mkdirSync(path.join(root,".qa"),{recursive:true});
+            fs.writeFileSync(path.join(root,".qa","u11-match-lines-"+width+".png"),Buffer.from(shot.data,"base64"));
+          }
+          // Simulate a temporary change in sheet opponents, then restore the
+          // official single round-robin. Every line and score follows its row.
+          await evaluate(`(() => {
+            const t=window.CityCupTournament;
+            Object.assign(t.matchById("u11",25),{home:"D3",away:"A3",homeScore:2,awayScore:1});
+            Object.assign(t.matchById("u11",26),{home:"C3",away:"B3",homeScore:0,awayScore:2});
+            window.CityCupScheduleRefresh();
+          })()`);
+          checkPoolLines(await poolCheck(age),width+" U11 repeated pairings");
+          await evaluate(`(() => {
+            const t=window.CityCupTournament;
+            Object.assign(t.matchById("u11",25),{home:"B3",away:"A3",homeScore:2,awayScore:1});
+            Object.assign(t.matchById("u11",26),{home:"C3",away:"D3",homeScore:0,awayScore:2});
+            window.CityCupScheduleRefresh();
+          })()`);
+          checkPoolLines(await poolCheck(age),width+" U11 corrected live pairings");
+          const changed=await evaluate(`[25,26].map(id=>{
+            const g=document.querySelector('.cup-pool-graph g[data-match-number="'+id+'"]');
+            return [g.dataset.homeSlot,g.dataset.awaySlot,g.querySelector('.cup-pool-match-result').textContent];
+          })`);
+          if(JSON.stringify(changed)!==JSON.stringify([["B3","A3","2:1"],["C3","D3","0:2"]])){
+            throw Error("Corrected U11 pairings did not appear on the chart: "+JSON.stringify(changed));
+          }
+        }
         console.log("PASS",width,age,"all",total-preliminary,"playoff labels and scores");
       }
       await visit(age, "matches");
