@@ -81,7 +81,25 @@
   const hasScore = (row) => Number.isInteger(row?.homeScore) && Number.isInteger(row?.awayScore) &&
     row.homeScore >= 0 && row.awayScore >= 0;
   const sameAge = (row, age) => String(row?.group ?? row?.division ?? "").toLowerCase() === age;
-  const nameKey = (name) => String(name || "").trim().replace(/\s+/g, "").toLowerCase();
+  const nameKey = (name) => String(name || "").normalize("NFKC").trim().replace(/\s+/g, "").toLowerCase();
+  const refKey = (name) => nameKey(name).replace(/^\((\d+)\)(勝|敗)$/, (_, id, result) =>
+    (result === "勝" ? "w" : "l") + id);
+
+  function orientedScore(row, refs, participants = []) {
+    if (!hasScore(row)) return null;
+    const matches = (name, index) => refKey(name) === refKey(refs[index]) ||
+      (participants[index] && nameKey(name) === nameKey(participants[index]));
+    const normal = matches(row.home, 0) && matches(row.away, 1);
+    const reverse = matches(row.home, 1) && matches(row.away, 0);
+    if (Boolean(normal) === Boolean(reverse)) return null;
+    return {
+      goals: normal ? [row.homeScore, row.awayScore] : [row.awayScore, row.homeScore],
+      penalty: row.homeScore === row.awayScore &&
+        Number.isInteger(row.homePk) && Number.isInteger(row.awayPk) &&
+        row.homePk >= 0 && row.awayPk >= 0 ?
+        (normal ? [row.homePk, row.awayPk] : [row.awayPk, row.homePk]) : null
+    };
+  }
 
   function matchById(age, number) {
     return fixtures.find((row) => sameAge(row, age) && matchNumber(row) === number) || null;
@@ -118,21 +136,23 @@
     return [...games.values()];
   }
 
-  function tiedOrder(indices, games, entries, criterion = 0) {
+  function tiedOrder(indices, games, entries) {
     if (indices.length < 2) return indices.map((i) => [i]);
-    if (indices.length === 2) {
-      const direct = games.find((g) =>
-        indices.includes(g.a) && indices.includes(g.b) && hasScore(g.row));
-      if (!direct) return [indices];
-      const { homeScore: home, awayScore: away, homePk, awayPk } = direct.row;
-      const side = home === away ?
-        (Number.isInteger(homePk) && Number.isInteger(awayPk) && homePk !== awayPk ?
-          (homePk > awayPk ? direct.a : direct.b) : null) :
-        (home > away ? direct.a : direct.b);
-      return side == null ? [indices] : [[side], [indices.find((i) => i !== side)]];
-    }
-    if (criterion > 3) return [indices];
     const subset = games.filter((g) => indices.includes(g.a) && indices.includes(g.b) && hasScore(g.row));
+    if (indices.length === 2) {
+      // If the official schedule repeats a pairing, conflicting head-to-head
+      // results require the organizer's decision rather than guessing a rank.
+      const winners = subset.map((direct) => {
+        const { homeScore: home, awayScore: away, homePk, awayPk } = direct.row;
+        return home === away ?
+          (Number.isInteger(homePk) && Number.isInteger(awayPk) && homePk >= 0 && awayPk >= 0 && homePk !== awayPk ?
+            (homePk > awayPk ? direct.a : direct.b) : null) :
+          (home > away ? direct.a : direct.b);
+      });
+      const winner = winners[0];
+      return winner == null || !winners.every((item) => item === winner) ?
+        [indices] : [[winner], [indices.find((i) => i !== winner)]];
+    }
     const related = new Map(indices.map((i) => [i, { gf: 0, ga: 0 }]));
     subset.forEach((g) => {
       related.get(g.a).gf += g.row.homeScore;
@@ -140,15 +160,32 @@
       related.get(g.b).gf += g.row.awayScore;
       related.get(g.b).ga += g.row.homeScore;
     });
+    // Apply the competition rules to the original tied set: mutual goal
+    // difference, goals for/against, then overall goal difference and goals.
     const metric = (i) => {
-      if (criterion === 0) return related.get(i).gf - related.get(i).ga;
-      if (criterion === 1) return related.get(i).gf;
-      if (criterion === 2) return entries[i].gf - entries[i].ga;
-      return entries[i].gf;
+      const local = related.get(i), all = entries[i];
+      return [local.gf - local.ga, local.gf, -local.ga,
+        all.gf - all.ga, all.gf, -all.ga];
     };
-    const values = [...new Set(indices.map(metric))].sort((a, b) => b - a);
-    if (values.length === 1) return tiedOrder(indices, games, entries, criterion + 1);
-    return values.flatMap((value) => tiedOrder(indices.filter((i) => metric(i) === value), games, entries, 0));
+    const compare = (a, b) => {
+      const left = metric(a), right = metric(b);
+      for (let i = 0; i < left.length; i++) if (left[i] !== right[i]) return right[i] - left[i];
+      return 0;
+    };
+    const places = [];
+    [...indices].sort(compare).forEach((index) => {
+      const last = places[places.length - 1];
+      if (last && compare(last[0], index) === 0) last.push(index);
+      else places.push([index]);
+    });
+    return places;
+  }
+
+  function rankPool(entries, games) {
+    const indices = entries.map((_, i) => i);
+    const points = [...new Set(entries.map((entry) => entry.points))].sort((a, b) => b - a);
+    return points.flatMap((value) =>
+      tiedOrder(indices.filter((i) => entries[i].points === value), games, entries));
   }
 
   function standings(age, letter) {
@@ -180,10 +217,7 @@
     const ranks = {};
     let ordered = entries;
     if (complete) {
-      const indices = entries.map((_, i) => i);
-      const points = [...new Set(entries.map((entry) => entry.points))].sort((a, b) => b - a);
-      const places = points.flatMap((value) =>
-        tiedOrder(indices.filter((i) => entries[i].points === value), scored, entries));
+      const places = rankPool(entries, scored);
       let rank = 1;
       ordered = [];
       places.forEach((place) => {
@@ -235,25 +269,10 @@
         return null;
       });
       const fixture = matchById(age, number);
-      let goals = null, winner = null, loser = null;
-      if (fixture && hasScore(fixture)) {
-        const home = nameKey(fixture.home);
-        const away = nameKey(fixture.away);
-        const first = nameKey(participants[0]);
-        const second = nameKey(participants[1]);
-        const refName = (value) => String(value || "")
-          .replace(/^\((\d+)\)勝$/, "W$1").replace(/^\((\d+)\)敗$/, "L$1").toUpperCase();
-        const normal = (participants.every(Boolean) && home === first && away === second) ||
-          (refName(fixture.home) === definition.refs[0] &&
-            refName(fixture.away) === definition.refs[1]);
-        const reversed = (participants.every(Boolean) && home === second && away === first) ||
-          (refName(fixture.home) === definition.refs[1] &&
-            refName(fixture.away) === definition.refs[0]);
-        if (normal || reversed) {
-          goals = normal ? [fixture.homeScore, fixture.awayScore] :
-            [fixture.awayScore, fixture.homeScore];
-          const penalty = Number.isInteger(fixture.homePk) && Number.isInteger(fixture.awayPk) ?
-            (normal ? [fixture.homePk, fixture.awayPk] : [fixture.awayPk, fixture.homePk]) : null;
+      let goals = null, penalty = null, winner = null, loser = null;
+      const score = orientedScore(fixture, definition.refs, participants);
+      if (score) {
+          ({goals, penalty} = score);
           const decision = goals[0] === goals[1] ?
             (penalty && penalty[0] !== penalty[1] ? (penalty[0] > penalty[1] ? 0 : 1) : null) :
             (goals[0] > goals[1] ? 0 : 1);
@@ -261,9 +280,8 @@
             winner = participants[decision];
             loser = participants[1 - decision];
           }
-        }
       }
-      const item = { ...definition, participants, fixture, goals, winner, loser };
+      const item = { ...definition, participants, fixture, goals, penalty, winner, loser };
       computed.set(number, item);
       visiting.delete(number);
       return item;
@@ -282,6 +300,6 @@
 
   window.CityCupTournament = {
     PRELIM, REMATCH, BRACKETS, fixtures, roster, standings, qualifiers,
-    reference, resolve, matchById, fixturesForMatch
+    reference, resolve, matchById, fixturesForMatch, orientedScore, rankPool, hasScore
   };
 })();

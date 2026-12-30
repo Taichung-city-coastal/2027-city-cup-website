@@ -55,6 +55,49 @@ try {
   };
   await call("Page.enable");
   await call("Runtime.enable");
+  // Use the deterministic fallback here; check-schedule.cjs --live separately
+  // verifies the current sheet against every preliminary and playoff match.
+  await call("Network.enable");
+  await call("Network.setBlockedURLs", {urls:["*docs.google.com/spreadsheets/*"]});
+  const expected = {u6:[10,10],u8:[16,32],u10:[24,40],u11:[12,30],u12:[12,22]};
+  const assertNumbers = (actual, start, end, label) => {
+    const wanted = Array.from({length:end-start+1}, (_,i)=>i+start);
+    if (JSON.stringify(actual.sort((a,b)=>a-b)) !== JSON.stringify(wanted)) {
+      throw Error(label + " missing/repeated chart numbers: " + JSON.stringify(actual));
+    }
+  };
+  const poolCheck = () => evaluate(`(() => {
+    return [...document.querySelectorAll(".cup-pool-graph svg")].map(svg=>{
+      const boxes=[...svg.querySelectorAll("g[data-match-number] rect")].map(x=>x.getBoundingClientRect());
+      let collisions=0;
+      for(let i=0;i<boxes.length;i++)for(let j=i+1;j<boxes.length;j++){
+        const a=boxes[i],b=boxes[j];
+        if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>1 &&
+           Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1)collisions++;
+      }
+      return {collisions, matches:[...svg.querySelectorAll("g[data-match-number]")].map(g=>Number(g.dataset.matchNumber)),
+        scores:svg.querySelectorAll(".cup-pool-match-result").length};
+    });
+  })()`);
+  const addScores = (age, preliminary) => evaluate(`(() => {
+    for(const row of window.CityCupTournament.fixtures.filter(row=>row.group.toLowerCase()===${JSON.stringify(age)})){
+      if(row.matchNo<=${preliminary}){
+        const roster=Object.values(window.CITY_CUP_GROUPS[row.group]).find(names=>names.includes(row.home));
+        const normal=roster.indexOf(row.home)<roster.indexOf(row.away);
+        row.homeScore=normal?3:1; row.awayScore=normal?1:3;
+      }else if((window.CityCupTournament.REMATCH[${JSON.stringify(age)}]||[]).some(pool=>pool.matches.some(match=>match[0]===row.matchNo))){
+        row.homeScore=row.matchNo%3;row.awayScore=row.matchNo%2;
+        if(row.matchNo%2===0){
+          [row.home,row.away]=[row.away,row.home];
+          [row.homeScore,row.awayScore]=[row.awayScore,row.homeScore];
+        }
+      }else{
+        row.homeScore=0;row.awayScore=0;row.homePk=3;row.awayPk=4;
+      }
+    }
+    window.CityCupScheduleRefresh();
+    return true;
+  })()`);
 
   for (const width of [390, 1280]) {
     await call("Emulation.setDeviceMetricsOverride", {
@@ -78,6 +121,48 @@ try {
         throw Error("Group geometry failed: " + width + " " + age + " " + JSON.stringify(check));
       }
       console.log("PASS", width, age, "pool games", check.rows.map((x) => x.matches).join("/"));
+      const [preliminary,total] = expected[age];
+      const unplayed = await poolCheck();
+      assertNumbers(unplayed.flatMap(x=>x.matches),1,preliminary,width+" "+age+" groups");
+      await addScores(age,preliminary);
+      const scored = await poolCheck();
+      assertNumbers(scored.flatMap(x=>x.matches),1,preliminary,width+" "+age+" scored groups");
+      if(scored.some(x=>x.collisions||x.scores!==x.matches.length)) throw Error("Scored pool labels overlap/missing "+age);
+      if(age!=="u6"){
+        await visit(age,"bracket");
+        await addScores(age,preliminary);
+        const pools=await poolCheck();
+        const bracket=await evaluate(`[...document.querySelectorAll(".cup-bracket-match")].map(x=>({
+          number:Number(x.dataset.matchNumber), score:!!x.querySelector(".cup-bracket-score"),
+          pk:!!x.querySelector(".cup-bracket-penalty"), top:parseFloat(x.style.top)
+        }))`);
+        assertNumbers([...pools.flatMap(x=>x.matches),...bracket.map(x=>x.number)],preliminary+1,total,width+" "+age+" playoffs");
+        if(pools.some(x=>x.collisions||x.scores!==x.matches.length)||bracket.some(x=>!x.score||!x.pk||x.top<0)){
+          throw Error("Scored playoff labels or PK missing: "+width+" "+age);
+        }
+        const totals=await evaluate(`(() => {
+          const data=window.CityCupTournament;
+          return (data.REMATCH[${JSON.stringify(age)}]||[]).map((pool,index)=>{
+            const expected=Object.fromEntries(pool.slots.map(slot=>[slot,[0,0,0,0,0,0,0]]));
+            for(const [number] of pool.matches){
+              const row=data.matchById(${JSON.stringify(age)},number);
+              const h=expected[row.home],a=expected[row.away],hs=row.homeScore,as=row.awayScore;
+              h[0]++;a[0]++;h[4]+=hs;h[5]+=as;a[4]+=as;a[5]+=hs;
+              if(hs===as){h[2]++;a[2]++;h[6]++;a[6]++;}
+              else if(hs>as){h[1]++;a[3]++;h[6]+=3;}
+              else{a[1]++;h[3]++;a[6]+=3;}
+            }
+            const card=document.querySelectorAll(".cup-pool-card")[index];
+            return [...card.querySelectorAll("tbody tr")].every(tr=>{
+              const cells=[...tr.cells].map(td=>td.textContent),x=expected[cells[0]];
+              return x && [String(x[0]),String(x[1]),String(x[2]),String(x[3]),x[4]+":"+x[5],String(x[6])]
+                .every((value,i)=>value===cells[i+2]);
+            });
+          });
+        })()`);
+        if(totals.some(x=>!x)) throw Error("Rematch totals do not agree with individual match results: "+age);
+        console.log("PASS",width,age,"all",total-preliminary,"playoff labels and scores");
+      }
       await visit(age, "matches");
       const teamsCheck = await evaluate('(() => {' +
         'const card=document.querySelector(".fixture-card"), teams=card?.querySelector(".fixture-teams");' +

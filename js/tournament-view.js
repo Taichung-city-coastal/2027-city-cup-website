@@ -36,9 +36,10 @@
       "3_4": [328, 177]
     }
   };
-  const normalize = (s) => String(s || "").replace(/\s+/g, "").toLowerCase();
-  const scored = (f) => Number.isInteger(f?.homeScore) && Number.isInteger(f?.awayScore);
+  const scored = data.hasScore;
   const pair = (a, b) => [a, b].sort((x, y) => x - y).join("_");
+  const scoreText = (goals, penalty) => goals.join(":") +
+    (penalty ? " (PK " + penalty.join(":") + ")" : "");
 
   function graph(slots, matches) {
     const holder = make("div", "cup-pool-graph");
@@ -47,18 +48,30 @@
     const picture = svg("svg", {
       viewBox: "0 0 400 275", role: "img", "aria-label": slots.join("、") + " 循環對戰圖"
     });
-    const byPair = new Map(matches.map((m) => [pair(m.i, m.j), m]));
+    const byPair = new Map();
+    matches.forEach((m) => {
+      const key = pair(m.i, m.j);
+      if (!byPair.has(key)) byPair.set(key, []);
+      byPair.get(key).push(m);
+    });
+    const labels = [];
     for (let i = 0; i < slots.length; i++) {
       for (let j = i + 1; j < slots.length; j++) {
         const a = positions[i], b = positions[j];
-        const record = byPair.get(pair(i, j));
+        const records = byPair.get(pair(i, j)) || [];
+        if (!records.length) continue;
         picture.append(svg("line", {
           x1: a[0], y1: a[1], x2: b[0], y2: b[1],
-          class: "cup-pool-line" + (record?.score ? " has-score" : "")
+          class: "cup-pool-line" + (records.some((record) => record.score) ? " has-score" : "")
         }));
-        if (record?.number) {
-          const [x, y] = edgeLabels[slots.length][pair(i, j)];
+        records.sort((a, b) => a.number - b.number).forEach((record, index) => {
+          if (!record.number) return;
+          const [x, centerY] = edgeLabels[slots.length][pair(i, j)];
+          const y = centerY + (index - (records.length - 1) / 2) * 42;
           const label = svg("g", {"data-match-number": record.number});
+          label.append(svg("title", {}, "第 " + record.number + " 場：" +
+            slots[record.i] + " vs " + slots[record.j] +
+            (record.fullScore ? " " + record.fullScore : "")));
           const labelHeight = record.score ? 38 : 27;
           label.append(svg("rect", {
             x: x - 25, y: y - labelHeight / 2, width: 50, height: labelHeight,
@@ -70,10 +83,11 @@
           if (record.score) label.append(svg("text", {
             x, y: y + 13, class: "cup-pool-match-result"
           }, record.score));
-          picture.append(label);
-        }
+          labels.push(label);
+        });
       }
     }
+    picture.append(...labels);
     positions.forEach(([x, y], i) => {
       picture.append(svg("circle", {cx: x, cy: y, r: 18, class: "cup-pool-point"}));
       picture.append(svg("text", {x, y: y + 5, class: "cup-pool-code"}, slots[i]));
@@ -91,7 +105,7 @@
     head.append(hrow);
     t.append(head);
     const body = make("tbody");
-    const ordered = complete ? [...records].sort((a, b) => b.points - a.points) : records;
+    const ordered = records;
     ordered.forEach((r) => {
       const tr = make("tr");
       [r.label, names[r.label] || "待小組排名", r.played, r.wins, r.draws, r.losses,
@@ -107,7 +121,7 @@
     return wrap;
   }
 
-  function poolCard(title, slots, games, names, records, progress, complete) {
+  function poolCard(title, slots, games, names, records, progress, complete, unresolved = false) {
     const card = make("article", "cup-pool-card");
     const top = make("div", "cup-pool-card-head");
     top.append(make("h4", "", title), make("span", "", "已完賽 " + progress + " 場"));
@@ -122,13 +136,14 @@
           make("span", "", "第 " + game.number + " 場"),
           make("strong", "", slots[game.i] + " vs " + slots[game.j])
         );
-        if (game.score) item.append(make("span", "", game.score));
+        if (game.score) item.append(make("span", "", game.fullScore || game.score));
         list.append(item);
       });
       details.append(list);
       card.append(details);
     }
     if (!complete) card.append(make("p", "cup-pool-hint", "成績未齊，排名及晉級尚待確認。"));
+    else if (unresolved) card.append(make("p", "cup-pool-hint", "同分排名尚待大會確認。"));
     return card;
   }
 
@@ -142,16 +157,18 @@
       const s = data.standings(age, letter);
       const slots = s.group.teams.map((_, i) => letter + (i + 1));
       const names = Object.fromEntries(slots.map((code, i) => [code, s.group.teams[i]]));
-      const records = slots.map((code, i) => {
-        const stat = s.entries.find((r) => r.name === s.group.teams[i]);
-        return {...stat, label: code};
-      });
+      const records = s.entries.map((stat) => ({...stat,
+        label: slots[s.group.teams.indexOf(stat.name)]}));
       const games = s.games.map(({a, b, row}) => ({
         i: a, j: b, number: row.matchNo,
-        score: scored(row) ? row.homeScore + ":" + row.awayScore : ""
+        score: scored(row) ? row.homeScore + ":" + row.awayScore : "",
+        fullScore: scored(row) ? scoreText([row.homeScore, row.awayScore],
+          row.homeScore === row.awayScore && Number.isInteger(row.homePk) && Number.isInteger(row.awayPk) &&
+          row.homePk >= 0 && row.awayPk >= 0 ? [row.homePk, row.awayPk] : null) : ""
       }));
       grid.append(poolCard(letter + " 組", slots, games, names, records,
-        s.finished + " / " + s.expected, s.complete));
+        s.finished + " / " + s.expected, s.complete,
+        s.complete && Object.keys(s.ranks).length !== slots.length));
     }
     wrap.append(grid);
     return wrap;
@@ -168,33 +185,33 @@
       const stats = pool.slots.map((label) => ({
         label, played:0, wins:0, draws:0, losses:0, gf:0, ga:0, points:0
       }));
-      let done = 0;
+      const scoredGames = [];
       const games = pool.matches.map(([number, a, b]) => {
         const row = data.matchById(age, number);
-        const first = stats.find((x) => x.label === a), second = stats.find((x) => x.label === b);
-        const original = normalize(row?.home) === normalize(a) && normalize(row?.away) === normalize(b);
-        const reversed = normalize(row?.home) === normalize(b) && normalize(row?.away) === normalize(a);
-        const mapped = names[a] && names[b] && normalize(row?.home) === normalize(names[a]) &&
-          normalize(row?.away) === normalize(names[b]);
-        const mappedReverse = names[a] && names[b] && normalize(row?.home) === normalize(names[b]) &&
-          normalize(row?.away) === normalize(names[a]);
-        let result = "";
-        if (row && scored(row) && (original || reversed || mapped || mappedReverse)) {
-          const normal = original || mapped;
-          const h = normal ? row.homeScore : row.awayScore;
-          const v = normal ? row.awayScore : row.homeScore;
+        const i = pool.slots.indexOf(a), j = pool.slots.indexOf(b);
+        const first = stats[i], second = stats[j];
+        const score = data.orientedScore(row, [a, b], [names[a], names[b]]);
+        let result = "", fullScore = "";
+        if (score) {
+          const [h, v] = score.goals;
           first.played++; second.played++;
           first.gf += h; first.ga += v; second.gf += v; second.ga += h;
           if (h === v) { first.draws++; second.draws++; first.points++; second.points++; }
           else if (h > v) { first.wins++; second.losses++; first.points += 3; }
           else { second.wins++; first.losses++; second.points += 3; }
           result = h + ":" + v;
-          done++;
+          fullScore = scoreText(score.goals, score.penalty);
+          scoredGames.push({a:i, b:j, row:{homeScore:h, awayScore:v,
+            homePk:score.penalty?.[0], awayPk:score.penalty?.[1]}});
         }
-        return { i: pool.slots.indexOf(a), j: pool.slots.indexOf(b), number, score: result };
+        return { i, j, number, score: result, fullScore };
       });
-      grid.append(poolCard(pool.title, pool.slots, games, names, stats,
-        done + " / " + pool.matches.length, done === pool.matches.length));
+      const done = scoredGames.length;
+      const complete = done === pool.matches.length;
+      const ranks = complete ? data.rankPool(stats, scoredGames) : null;
+      const ordered = ranks ? ranks.flat().map((index) => stats[index]) : stats;
+      grid.append(poolCard(pool.title, pool.slots, games, names, ordered,
+        done + " / " + pool.matches.length, complete, ranks?.some((place) => place.length > 1)));
     }
     section.append(grid);
     return section;
@@ -357,17 +374,22 @@
       const marker = make("div", "cup-bracket-match" +
         (isBronze ? " is-bronze" : "") + (isPlacementDashed ? " is-placement-dashed" : ""));
       marker.style.left = node.x + "px";
-      marker.style.top = (m.id === config.final ? node.y - (state?.goals ? 91 : 52) :
+      marker.style.top = (m.id === config.final ? Math.max(4, node.y - (state?.goals ? 91 : 52)) :
         isPlacementDashed ? node.y + 7 : node.y + 16) + "px";
       const stageLabel = node.label || (m.id === config.final ? "決賽" : isBronze ? "季軍戰" : "");
       if (stageLabel) marker.append(make("span", "cup-bracket-stage", stageLabel));
+      marker.dataset.matchNumber = m.id;
       marker.append(make("strong", "", "(" + m.id + ")"));
       if (state?.goals) {
         const score = make("span", "cup-bracket-score", state.goals.join(" : "));
+        if (state.penalty) score.append(make("small", "cup-bracket-penalty",
+          "PK " + state.penalty.join(":")));
         scoreEls.push({element:score, stage:node.stage});
         marker.append(score);
       }
-      marker.title = "(" + m.id + ")｜" + m.refs.map((ref, i) => state?.participants?.[i] || ref).join(" 對 ");
+      marker.title = "(" + m.id + ")｜" + m.refs.map((ref, i) => state?.participants?.[i] || ref).join(" 對 ") +
+        (state?.goals ? " " + scoreText(state.goals, state.penalty) : "") +
+        (state?.winner ? "｜勝：" + state.winner : "");
       canvas.append(marker);
     }
     let scale = 1, timers = [], destroyed = false;

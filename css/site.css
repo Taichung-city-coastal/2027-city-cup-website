@@ -359,6 +359,7 @@ strong,b{font-weight:850}
 .cup-bracket-stage{font-size:.95rem;font-weight:900;color:var(--red-dark)}
 .cup-bracket-match.is-bronze .cup-bracket-stage,.cup-bracket-match.is-placement-dashed .cup-bracket-stage{color:#655584}
 .cup-bracket-score{font-size:1.1rem;font-weight:950;padding:4px 10px;border-radius:8px;background:#fff;color:var(--red-dark);border:1px solid #e8cfd7;opacity:0;transform:translateY(8px)}
+.cup-bracket-penalty{display:block;font-size:.76rem;line-height:1.25;white-space:nowrap}
 .cup-bracket-score.is-visible{opacity:1;transform:none;transition:opacity .3s,transform .3s}
 .cup-tournament-empty{text-align:center;padding:50px 12px}
 .cup-tournament-empty h3{font-size:1.2rem;margin:0}
