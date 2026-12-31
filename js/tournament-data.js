@@ -269,19 +269,20 @@
         return null;
       });
       const fixture = matchById(age, number);
-      let goals = null, penalty = null, winner = null, loser = null;
+      let goals = null, penalty = null, winner = null, loser = null, winnerSide = null;
       const score = orientedScore(fixture, definition.refs, participants);
       if (score) {
           ({goals, penalty} = score);
           const decision = goals[0] === goals[1] ?
             (penalty && penalty[0] !== penalty[1] ? (penalty[0] > penalty[1] ? 0 : 1) : null) :
             (goals[0] > goals[1] ? 0 : 1);
-          if (decision !== null && participants.every(Boolean)) {
-            winner = participants[decision];
-            loser = participants[1 - decision];
+          if (decision !== null) {
+            winnerSide = decision;
+            winner = participants[decision] || null;
+            loser = participants[1 - decision] || null;
           }
       }
-      const item = { ...definition, participants, fixture, goals, penalty, winner, loser };
+      const item = { ...definition, participants, fixture, goals, penalty, winner, loser, winnerSide };
       computed.set(number, item);
       visiting.delete(number);
       return item;

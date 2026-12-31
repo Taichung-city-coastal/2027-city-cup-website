@@ -239,6 +239,20 @@ try {
         }
         console.log("PASS",width,age,"all",total-preliminary,"playoff labels and scores");
       }
+      if(age==="u11"){
+        await visit(age,"bracket");
+        const result=await evaluate(`(() => {
+          const t=window.CityCupTournament;
+          for(const row of t.fixtures.filter(r=>r.group.toLowerCase()==="u11")){
+            Object.assign(row,{homeScore:null,awayScore:null,homePk:null,awayPk:null});
+            if(row.matchNo>=15&&row.matchNo<=18)Object.assign(row,{homeScore:1,awayScore:row.matchNo-11});
+          }
+          window.CityCupScheduleRefresh();
+          return ["W15","W16","W17","W18","L15","L16","L17","L18"].every(ref=>document.querySelector('.cup-bracket-glow[data-source-ref="'+ref+'"]'));
+        })()`);
+        if(!result)throw Error("U11 unresolved team names blocked advancement");
+        console.log("PASS",width,"U11 advancement with incomplete preliminaries");
+      }
       if(age==="u10"){
         await visit(age,"groups");
         await addScores(age,preliminary);

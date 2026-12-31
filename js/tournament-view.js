@@ -395,10 +395,9 @@
           "M " + from.x + " " + from.y + " V " + node.y + " H " + node.x);
         const cls = isPlacementDashed ? " is-placement-dashed" : "";
         base.append(svg("path", {d, class:"cup-bracket-route" + cls}));
-        const sourceTeam = participant(ref);
-        const sourceReady = Boolean(sourceTeam);
-        const decidedSource = parsed.type === "match" && sourceReady;
-        const winningSeed = parsed.type === "seed" && sourceReady && state?.winner === sourceTeam;
+        const previous = parsed.type === "match" ? result.get(parsed.id) : null;
+        const decidedSource = previous?.winnerSide === 0 || previous?.winnerSide === 1;
+        const winningSeed = parsed.type === "seed" && state?.winnerSide === side;
         if (decidedSource || winningSeed) {
           const glow = svg("path", {d, class:"cup-bracket-glow" + cls,
             "data-source-ref":ref, "data-target-match":m.id});
