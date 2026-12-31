@@ -239,6 +239,34 @@ try {
         }
         console.log("PASS",width,age,"all",total-preliminary,"playoff labels and scores");
       }
+      if(age==="u10"){
+        await visit(age,"groups");
+        await addScores(age,preliminary);
+        const pk=await evaluate(`(() => {
+          const row=window.CityCupTournament.matchById("u10",1);
+          Object.assign(row,{homeScore:1,awayScore:1,homePk:4,awayPk:3});
+          window.CityCupScheduleRefresh();
+          return document.querySelector('.cup-pool-graph g[data-match-number="1"] .cup-pool-match-penalty')?.textContent;
+        })()`);
+        if(pk!=="PK 4:3")throw Error("Group PK missing: "+pk);
+        checkPoolLines(await poolCheck(age),width+" group PK");
+        await visit(age,"bracket");
+        await addScores(age,preliminary);
+        const advance=await evaluate(`(() => {
+          const t=window.CityCupTournament;
+          for(const row of t.fixtures.filter(r=>r.group.toLowerCase()==="u10"&&r.matchNo>24&&r.matchNo!==29)){
+            row.homeScore=null;row.awayScore=null;row.homePk=null;row.awayPk=null;
+          }
+          window.CityCupScheduleRefresh();
+          return !!document.querySelector('.cup-bracket-glow[data-source-ref="W29"][data-target-match="35"]') &&
+            !document.querySelector('.cup-bracket-match[data-match-number="35"] .cup-bracket-score');
+        })()`);
+        if(!advance)throw Error("Winner advancement missing before next score");
+        await sleep(2600);
+        const animated=await evaluate(`(() => {const p=document.querySelector('.cup-bracket-glow[data-source-ref="W29"][data-target-match="35"]');return p&&p.style.strokeDashoffset==="0"&&p.style.opacity==="1";})()`);
+        if(!animated)throw Error("Winner route animation did not finish");
+        console.log("PASS",width,"group PK and winner advancement before next match");
+      }
       await visit(age, "matches");
       const teamsCheck = await evaluate('(() => {' +
         'const card=document.querySelector(".fixture-card"), teams=card?.querySelector(".fixture-teams");' +

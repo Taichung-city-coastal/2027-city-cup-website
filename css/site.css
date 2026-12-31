@@ -320,6 +320,7 @@ strong,b{font-weight:850}
 .cup-pool-code{fill:white;font:bold 15px system-ui,sans-serif;text-anchor:middle}
 .cup-pool-match-bg{fill:#fff9f6;stroke:#d3b5b5;stroke-width:1.5}
 .cup-pool-match-no{fill:#783d53;font:bold 13px system-ui,sans-serif;text-anchor:middle}
+.cup-pool-match-penalty{fill:#783d53;font:bold 10px system-ui,sans-serif;text-anchor:middle}
 .cup-pool-match-result{fill:#a3374d;font:bold 11px system-ui,sans-serif;text-anchor:middle}
 .cup-pool-table-wrap{width:100%;overflow-x:auto}
 .cup-pool-table{width:100%;min-width:390px;border-collapse:collapse;font-size:.76rem}

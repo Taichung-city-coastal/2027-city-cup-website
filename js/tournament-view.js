@@ -88,17 +88,20 @@
           label.append(svg("title", {}, "第 " + record.number + " 場：" +
             slots[record.i] + " vs " + slots[record.j] +
             (record.fullScore ? " " + record.fullScore : "")));
-          const labelHeight = record.score ? 38 : 27;
+          const pk = record.fullScore?.match(/\(PK ([0-9]+:[0-9]+)\)/)?.[1];
+          const labelHeight = pk ? 48 : record.score ? 38 : 27;
+          const labelWidth = pk ? Math.max(50, 14 + pk.length * 6) : 50;
           label.append(svg("rect", {
-            x: x - 25, y: y - labelHeight / 2, width: 50, height: labelHeight,
+            x: x - labelWidth / 2, y: y - labelHeight / 2, width: labelWidth, height: labelHeight,
             rx: 8, class: "cup-pool-match-bg"
           }));
           label.append(svg("text", {
-            x, y: y + (record.score ? -2 : 4), class: "cup-pool-match-no"
+            x, y: y + (pk ? -10 : record.score ? -2 : 4), class: "cup-pool-match-no"
           }, "(" + record.number + ")"));
           if (record.score) label.append(svg("text", {
-            x, y: y + 13, class: "cup-pool-match-result"
+            x, y: y + (pk ? 4 : 13), class: "cup-pool-match-result"
           }, record.score));
+          if (pk) label.append(svg("text", {x, y: y + 17, class: "cup-pool-match-penalty"}, "PK " + pk));
           labels.push(label);
         });
       }
@@ -392,12 +395,15 @@
           "M " + from.x + " " + from.y + " V " + node.y + " H " + node.x);
         const cls = isPlacementDashed ? " is-placement-dashed" : "";
         base.append(svg("path", {d, class:"cup-bracket-route" + cls}));
-        const targetScored = Array.isArray(state?.goals) && state.goals.length === 2;
-        const sourceReady = Boolean(participant(ref));
-        if (targetScored && sourceReady) {
-          const glow = svg("path", {d, class:"cup-bracket-glow" + cls});
+        const sourceTeam = participant(ref);
+        const sourceReady = Boolean(sourceTeam);
+        const decidedSource = parsed.type === "match" && sourceReady;
+        const winningSeed = parsed.type === "seed" && sourceReady && state?.winner === sourceTeam;
+        if (decidedSource || winningSeed) {
+          const glow = svg("path", {d, class:"cup-bracket-glow" + cls,
+            "data-source-ref":ref, "data-target-match":m.id});
           light.append(glow);
-          paths.push({glow, stage:node.stage, bronze:isBronze});
+          paths.push({glow, stage:decidedSource ? (from.stage || 1) + 1 : node.stage, bronze:isBronze});
         }
       });
       const isBronze = m.id === config.bronze;
