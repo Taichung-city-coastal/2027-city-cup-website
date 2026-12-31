@@ -174,6 +174,14 @@ try {
         await addScores(age,preliminary);
         const pools=await poolCheck(age);
         checkPoolLines(pools,width+" "+age+" rematches");
+        const colors=await evaluate(`(() => {
+          const routes=[...document.querySelectorAll('.cup-bracket-route')];
+          const finals=routes.filter(p=>p.classList.contains('is-final-route'));
+          const placements=routes.filter(p=>p.classList.contains('is-placement-dashed'));
+          if(!routes.length)return true;
+          return finals.length>0&&placements.length>0&&finals.every(p=>!p.classList.contains('is-placement-dashed')&&getComputedStyle(p).stroke!==getComputedStyle(placements[0]).stroke)&&("u11"!==${JSON.stringify(age)}||[28,30].every(id=>finals.filter(p=>Number(p.dataset.targetMatch)===id).length===2)&&[27,29].every(id=>placements.filter(p=>Number(p.dataset.targetMatch)===id).length===2));
+        })()`);
+        if(!colors)throw Error("Final and placement route colors missing "+age);
         const bracket=await evaluate(`[...document.querySelectorAll(".cup-bracket-match")].map(x=>({
           number:Number(x.dataset.matchNumber), score:!!x.querySelector(".cup-bracket-score"),
           pk:!!x.querySelector(".cup-bracket-penalty"), top:parseFloat(x.style.top)
