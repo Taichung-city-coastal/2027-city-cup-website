@@ -393,15 +393,17 @@
         const d = customRoute || (isPlacementDashed ?
           "M " + from.x + " " + from.y + " H " + (from.x + offset) + " V " + node.y + " H " + node.x :
           "M " + from.x + " " + from.y + " V " + node.y + " H " + node.x);
-        const isFinalRoute = m.id === config.final || (age === "u11" && m.id === 28);
-        const cls = (isPlacementDashed ? " is-placement-dashed" : "") +
-          (isFinalRoute ? " is-final-route" : "");
+        const cls = isPlacementDashed ? " is-placement-dashed" : "";
         base.append(svg("path", {d, class:"cup-bracket-route" + cls,
           "data-source-ref":ref, "data-target-match":m.id}));
         const previous = parsed.type === "match" ? result.get(parsed.id) : null;
         const decidedSource = previous?.winnerSide === 0 || previous?.winnerSide === 1;
         const winningSeed = parsed.type === "seed" && state?.winnerSide === side;
-        if (decidedSource || winningSeed) {
+        const targetDecided = state?.winnerSide === 0 || state?.winnerSide === 1;
+        const losingSide = targetDecided && state.winnerSide !== side;
+        const route = base.lastElementChild;
+        if (losingSide) route.classList.add("is-eliminated");
+        if ((decidedSource || winningSeed) && !losingSide) {
           const glow = svg("path", {d, class:"cup-bracket-glow" + cls,
             "data-source-ref":ref, "data-target-match":m.id});
           light.append(glow);
