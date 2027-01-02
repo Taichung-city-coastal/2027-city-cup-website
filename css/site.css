@@ -377,6 +377,16 @@ strong,b{font-weight:850}
 .leaderboard-rank-decor span:nth-child(3){height:60px;background:#f4ded3;color:#b96b5c}
 .leaderboard-placeholder h3{font-size:1.5rem}
 .leaderboard-placeholder p{max-width:600px;margin:0 auto 22px;color:#746d75}
+.leaderboard-results{margin-top:24px;overflow:auto}
+.leaderboard-table{width:100%;border-collapse:collapse;text-align:left;table-layout:fixed}
+.leaderboard-table caption{text-align:left;font-size:1.2rem;font-weight:850;padding:0 0 14px}
+.leaderboard-table th,.leaderboard-table td{padding:14px 10px;border-bottom:1px solid #eadcdc;overflow-wrap:anywhere}
+.leaderboard-table thead th{background:#f6f1f8;color:#74617f;font-size:.9rem}
+.leaderboard-table th:first-child,.leaderboard-table td:first-child{width:14%;text-align:center}
+.leaderboard-table th:last-child,.leaderboard-table td:last-child{width:16%;text-align:center}
+.leaderboard-table td:last-child{font-size:1.5rem;font-weight:900;color:#8d3544;font-variant-numeric:tabular-nums}
+.leaderboard-table td small{display:block;color:#746d75;font-size:.8rem}
+.leaderboard-table td:first-child{font-weight:900;color:#8d3544}
 .rules-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
 .rule-highlight{min-height:122px;padding:21px;border:1px solid #e9d9d9;border-radius:19px;background:white}
 .rule-highlight span{display:block;color:#a14e5d;font-size:.81rem;font-weight:850;margin-bottom:12px}

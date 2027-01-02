@@ -10,7 +10,7 @@
 | announcements.html | 官方公告、城市盃晚宴（2027/1/2 18:00）、12/20 LINE 記事本登記提醒、賽程進度 |
 | event-info.html | 日期、分齡資格、活動流程、賽制、報名聯絡 |
 | schedule.html | U6／U8／U10／U11／U12 分齡切換、日期篩選、134 場正式賽程、預賽小組圖與積分、複賽循環圖與動畫階梯圖 |
-| goal-leaderboard.html | 分齡射手榜入口 |
+| goal-leaderboard.html | 分齡射手榜（裁判進球累計，每 30 秒同步，各組前五名） |
 | regulations.html | 規程重點、獎勵、PDF 下載與預覽 |
 | venue-map.html | 西屯／朝馬比賽場地與外部地圖搜尋連結 |
 | partners.html | 指導、主辦、協辦單位；部分官方標誌已從單位網站取得並保存在網站素材內 |

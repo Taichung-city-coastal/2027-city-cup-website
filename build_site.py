@@ -86,6 +86,7 @@ def base(page, label, body):
         for href, name, key in NAV
     )
     short_title = "首頁" if page == "index" else label
+    leaderboard_script = '<script src="js/live-leaderboard.js?v=20270102" defer></script>' if page == "goal-leaderboard" else ''
     return f'''<!doctype html>
 <html lang="zh-Hant">
 <head>
@@ -106,6 +107,7 @@ def base(page, label, body):
   <script src="js/tournament-view.js" defer></script>
   <script src="js/site.js" defer></script>
   <script src="js/live-schedule.js" defer></script>
+  {leaderboard_script}
 </head>
 <body data-page="{page}">
   <a href="#main" class="skip-link">跳至主要內容</a>
@@ -404,14 +406,18 @@ def leaderboard():
     return page_intro("GOAL LEADERBOARD / RESULTS", "即時射手榜", "每一顆進球都是場上的高光時刻。賽事開踢後依官方記錄更新榜單。", "GOAL") + f'''
     <section class="section container">
       <div class="leaderboard-shell">
-        <div class="leaderboard-top"><div><p class="eyebrow">TOP SCORERS</p><h2>分齡射手榜</h2></div>{badge("等待正式進球紀錄")}</div>
+        <div class="leaderboard-top"><div><p class="eyebrow">TOP SCORERS</p><h2>分齡射手榜</h2></div><span class="pill" data-leaderboard-status role="status">正在同步進球紀錄…</span></div>
         {group_pills()}
-        <div class="leaderboard-placeholder">
+        <div class="leaderboard-results" data-leaderboard-results hidden>
+          <table class="leaderboard-table"><caption><span data-selected-age>U6</span> 射手榜前五名</caption><thead><tr><th scope="col">排名</th><th scope="col">球員／背號</th><th scope="col">球隊</th><th scope="col">進球</th></tr></thead><tbody data-leaderboard-rows></tbody></table>
+        </div>
+        <div class="leaderboard-placeholder" data-leaderboard-empty>
           <div class="leaderboard-rank-decor" aria-hidden="true"><span>02</span><span>01</span><span>03</span></div>
-          <h3><span data-selected-age>U6</span> 射手榜尚無資料</h3>
-          <p>大會完成賽事及個人進球紀錄確認後，才能公布球員排名。本頁目前未連結其他賽事資料。</p>
+          <h3 data-leaderboard-message>正在載入射手榜</h3>
+          <p data-leaderboard-hint>裁判儲存個人進球紀錄後，將自動同步至本頁。</p>
           <a href="schedule.html" class="button button-outline">查看賽程查詢 ↗</a>
         </div>
+        <p class="source-note">資料來自大會裁判工作臺，每 30 秒自動更新。</p>
       </div>
     </section>'''
 
